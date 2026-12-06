@@ -107,7 +107,7 @@
     <!-- jacoco-maven-plugin版本 -->
     <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
     <!-- checkstyle版本 -->
-    <checkstyle.version>14.4.0</checkstyle.version>
+    <checkstyle.version>14.5.0</checkstyle.version>
     <!-- spring-javaformat-checkstyle版本 -->
     <spring-javaformat-checkstyle.version>0.0.48</spring-javaformat-checkstyle.version>
     <!-- protobuf-maven-plugin版本 -->
