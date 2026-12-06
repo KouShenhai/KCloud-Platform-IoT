@@ -149,7 +149,7 @@
     <!-- netty版本 -->
     <netty.version>4.2.21.Final</netty.version>
     <!-- grpc版本 -->
-    <grpc.version>1.85.1</grpc.version>
+    <grpc.version>1.86.0</grpc.version>
     <!-- jackson版本 -->
     <jackson.version>3.3.0</jackson.version>
     <!-- okhttp版本 -->
