@@ -42,7 +42,7 @@ export const DictItemDrawer: React.FC<DictItemDrawerProps> = ({
 			open={modalVisit}
 			title={title}
 			drawerProps={{
-				destroyOnClose: true,
+				destroyOnHidden: true,
 				closable: false,
 				maskClosable: false,
 			}}

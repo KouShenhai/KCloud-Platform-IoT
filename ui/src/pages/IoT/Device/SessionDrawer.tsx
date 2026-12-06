@@ -79,7 +79,7 @@ export const SessionDrawer: React.FC<ConnectionDrawerProps> = ({
 			open={modalVisit}
 			title={title}
 			drawerProps={{
-				destroyOnClose: true,
+				destroyOnHidden: true,
 				closable: false,
 				maskClosable: false,
 			}}

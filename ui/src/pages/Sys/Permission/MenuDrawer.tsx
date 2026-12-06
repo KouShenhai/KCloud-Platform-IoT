@@ -61,7 +61,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({
 			open={modalVisit}
 			title={title}
 			drawerProps={{
-				destroyOnClose: true,
+				destroyOnHidden: true,
 				closable: false,
 				maskClosable: false,
 			}}

@@ -127,7 +127,7 @@ export const DeviceCommandModal: React.FC<DeviceCommandModalProps> = ({
 			}
 			width={680}
 			modalProps={{
-				destroyOnClose: true,
+				destroyOnHidden: true,
 				maskClosable: false,
 				onCancel: onClose,
 			}}

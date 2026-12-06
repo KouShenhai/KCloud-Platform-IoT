@@ -46,7 +46,7 @@ export const SourceDrawer = (props: SourceDrawerProps) => {
 			onOpenChange={setModalVisit}
 			autoFocusFirstInput
 			drawerProps={{
-				destroyOnClose: true,
+				destroyOnHidden: true,
 				closable: false,
 				maskClosable: false,
 			}}

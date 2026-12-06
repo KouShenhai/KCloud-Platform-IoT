@@ -57,7 +57,7 @@ export const ProductCategoryDrawer: React.FC<ProductCategoryDrawerProps> = ({
 			open={modalVisit}
 			title={title}
 			drawerProps={{
-				destroyOnClose: true,
+				destroyOnHidden: true,
 				closable: false,
 				maskClosable: false,
 			}}

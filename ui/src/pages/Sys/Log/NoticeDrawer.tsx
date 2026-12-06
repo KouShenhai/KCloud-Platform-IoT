@@ -34,7 +34,7 @@ export const NoticeLogDrawer: React.FC<NoticeLogDrawerProps> = ({
 			open={modalVisit}
 			title={t('sys.noticeLog.drawer.title')}
 			drawerProps={{
-				destroyOnClose: true,
+				destroyOnHidden: true,
 				closable: false,
 				maskClosable: false,
 			}}
