@@ -103,18 +103,22 @@ public class IotConfig {
 	@Bean
 	PulsarListenerConsumerBuilderCustomizer<@NonNull String> mqttMessageConsumerCustomizer() {
 		return consumer -> consumer
-			// 消费者接收队列
-			.receiverQueueSize(100000)
-			// 一次 batchReceive 最多 5 万条
+			// 1. 预取队列设为单批大小的 2~3 倍即可（10000~15000），兼顾吞吐与内存安全
+			.receiverQueueSize(15000)
+			// 2. 批量接收策略
 			.batchReceivePolicy(BatchReceivePolicy.builder()
-				.maxNumMessages(50000)
-				.maxNumBytes(100 * 1024 * 1024)
-				.timeout(5, TimeUnit.SECONDS)
+				.maxNumMessages(5000)
+				// 按单条平均 2KB~4KB 估算，限制单批最大 10MB 防止异常大报文打爆内存
+				.maxNumBytes(10 * 1024 * 1024)
+				// 缩短至 500ms~1s：高峰期按 5000 条满批走，低峰期最多等 1 秒，大幅降低延迟
+				.timeout(1, TimeUnit.SECONDS)
 				.build())
-			// Shared 方便多个消费者实例水平扩展
+			// 3. Shared 模式适合无状态并发扩展（注：不保证同一设备的消息严格顺序）
 			.subscriptionType(SubscriptionType.Shared)
-			// ACK 超时时间
-			.ackTimeout(30, TimeUnit.SECONDS);
+			// 4. ACK 超时建议放宽到 60s，并开启批量确认以减少网络开销
+			.ackTimeout(60, TimeUnit.SECONDS)
+			// 5. 开启批量 ACK（默认 100ms 聚合一次 ACK，高吞吐场景必开）
+			.acknowledgmentGroupTime(100, TimeUnit.MILLISECONDS);
 	}
 
 }
