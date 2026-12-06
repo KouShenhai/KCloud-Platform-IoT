@@ -101,18 +101,25 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 		const rawModelIds = Array.isArray(dataSource?.modelIds)
 			? dataSource.modelIds
 			: [];
-		const modelBindings: ModelBindingItem[] = rawModelIds.map((modelId) => {
-			const matched = thingModelOptionMapRef.current.get(String(modelId));
-			return {
-				modelId: matched ? matched.value : modelId,
-				locked: isSavedProduct,
-			};
-		});
+		const modelBindings: ModelBindingItem[] =
+			rawModelIds.length > 0
+				? rawModelIds.map((modelId) => {
+						const matched = thingModelOptionMapRef.current.get(
+							String(modelId),
+						);
+						return {
+							modelId: matched ? matched.value : modelId,
+							locked: isSavedProduct,
+						};
+					})
+				: readOnly
+					? []
+					: [{ modelId: undefined, locked: false }];
 		return {
 			...dataSource,
 			modelBindings,
 		};
-	}, [dataSource, isSavedProduct]);
+	}, [dataSource, isSavedProduct, readOnly]);
 
 	const watchedModelBindings = Form.useWatch('modelBindings', form) || [];
 
@@ -153,6 +160,13 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 							id !== undefined && id !== null && id !== '',
 					);
 
+				if (submittedModelIds.length === 0) {
+					message
+						.warning(t('iot.product.required.thingModelAtLeastOne'))
+						.then();
+					return false;
+				}
+
 				const seen = new Set<string>();
 				for (const id of submittedModelIds) {
 					const key = String(id);
@@ -172,9 +186,9 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 				}
 
 				const { modelBindings: _ignored, ...rest } = value;
-				const co = {
+				const co: API.ProductCO = {
 					...rest,
-					modelIds: submittedModelIds,
+					modelIds: submittedModelIds as number[],
 				};
 
 				setLoading(true);
@@ -254,6 +268,7 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 
 			<Form.Item
 				label={t('iot.product.thingModel')}
+				required={!readOnly}
 				extra={
 					!readOnly && lockedModelIds.length > 0 ? (
 						<Typography.Text type="secondary" style={{ fontSize: 12 }}>
@@ -284,8 +299,25 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 						'-'
 					)
 				) : (
-					<Form.List name="modelBindings">
-						{(fields, { add, remove }) => {
+					<Form.List
+						name="modelBindings"
+						rules={[
+							{
+								validator: async (_, items) => {
+									if (!Array.isArray(items) || items.length === 0) {
+										return Promise.reject(
+											new Error(
+												t(
+													'iot.product.required.thingModelAtLeastOne',
+												),
+											),
+										);
+									}
+								},
+							},
+						]}
+					>
+						{(fields, { add, remove }, { errors }) => {
 							const noMoreOptions =
 								thingModelOptions.length === 0 ||
 								fields.length >= thingModelOptions.length;
@@ -429,6 +461,7 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 											? t('iot.product.thingModel.noMore')
 											: t('iot.product.thingModel.add')}
 									</Button>
+									<Form.ErrorList errors={errors} />
 								</div>
 							);
 						}}

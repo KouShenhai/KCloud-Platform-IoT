@@ -242,6 +242,7 @@ export default {
 	'iot.product.thingModel.noMore': 'All available thing models have been selected',
 	'iot.product.placeholder.thingModel': 'Please select thing model',
 	'iot.product.required.thingModel': 'Please select thing model',
+	'iot.product.required.thingModelAtLeastOne': 'Please bind at least one thing model',
 	'iot.product.duplicate.thingModel': 'Duplicate thing models are not allowed',
 
 	// iot/session

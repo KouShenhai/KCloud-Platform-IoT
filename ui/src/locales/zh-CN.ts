@@ -242,6 +242,7 @@ export default {
 	'iot.product.thingModel.noMore': '已选择全部可选物模型',
 	'iot.product.placeholder.thingModel': '请选择物模型',
 	'iot.product.required.thingModel': '请选择物模型',
+	'iot.product.required.thingModelAtLeastOne': '请至少绑定一个物模型',
 	'iot.product.duplicate.thingModel': '物模型不允许重复新增',
 
 	// iot/session
