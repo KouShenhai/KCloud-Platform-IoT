@@ -27,6 +27,7 @@ import org.laokou.iot.thing.model.command.ThingModelModifyCmdExe;
 import org.laokou.iot.thing.model.command.ThingModelRemoveCmdExe;
 import org.laokou.iot.thing.model.command.ThingModelSaveCmdExe;
 import org.laokou.iot.thing.model.command.query.ThingModelGetQryExe;
+import org.laokou.iot.thing.model.command.query.ThingModelListQryExe;
 import org.laokou.iot.thing.model.command.query.ThingModelPageQryExe;
 import org.laokou.iot.thing.model.dto.ThingModelGetQry;
 import org.laokou.iot.thing.model.dto.ThingModelImportCmd;
@@ -37,6 +38,8 @@ import org.laokou.iot.thing.model.dto.ThingModelSaveCmd;
 import org.laokou.iot.thing.model.dto.ThingThingModelExportCmd;
 import org.laokou.iot.thing.model.dto.clientobject.ThingModelCO;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  *
@@ -59,6 +62,8 @@ public class ThingThingModelsServiceImpl implements ThingModelsServiceI {
 	private final ThingModelExportCmdExe thingModelExportCmdExe;
 
 	private final ThingModelPageQryExe thingModelPageQryExe;
+
+	private final ThingModelListQryExe thingModelListQryExe;
 
 	private final ThingModelGetQryExe thingModelGetQryExe;
 
@@ -90,6 +95,11 @@ public class ThingThingModelsServiceImpl implements ThingModelsServiceI {
 	@Override
 	public Result<Page<ThingModelCO>> pageThingModel(ThingModelPageQry qry) {
 		return thingModelPageQryExe.execute(qry);
+	}
+
+	@Override
+	public Result<List<ThingModelCO>> listThingModel() {
+		return thingModelListQryExe.execute();
 	}
 
 	@Override

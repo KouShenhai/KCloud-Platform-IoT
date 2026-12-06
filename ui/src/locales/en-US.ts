@@ -234,6 +234,15 @@ export default {
 	'iot.product.placeholder.remark': 'Please enter product remark',
 	'iot.product.required.name': 'Please enter product name',
 	'iot.product.required.categoryId': 'Please select product category',
+	'iot.product.thingModel': 'Thing Model Binding',
+	'iot.product.thingModel.add': 'Add Thing Model',
+	'iot.product.thingModel.locked': 'Locked',
+	'iot.product.thingModel.lockedTip': 'Saved thing models are locked and cannot be modified or deleted; only adding new ones is allowed',
+	'iot.product.thingModel.lockedError': 'Saved thing models cannot be deleted or modified',
+	'iot.product.thingModel.noMore': 'All available thing models have been selected',
+	'iot.product.placeholder.thingModel': 'Please select thing model',
+	'iot.product.required.thingModel': 'Please select thing model',
+	'iot.product.duplicate.thingModel': 'Duplicate thing models are not allowed',
 
 	// iot/session
 	'iot.session.id': 'Session ID',

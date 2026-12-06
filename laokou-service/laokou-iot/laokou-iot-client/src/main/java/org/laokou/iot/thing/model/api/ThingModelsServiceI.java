@@ -28,6 +28,8 @@ import org.laokou.iot.thing.model.dto.ThingModelSaveCmd;
 import org.laokou.iot.thing.model.dto.ThingThingModelExportCmd;
 import org.laokou.iot.thing.model.dto.clientobject.ThingModelCO;
 
+import java.util.List;
+
 /**
  *
  * 物模型接口.
@@ -71,6 +73,11 @@ public interface ThingModelsServiceI {
 	 * @param qry 分页查询请求
 	 */
 	Result<Page<ThingModelCO>> pageThingModel(ThingModelPageQry qry);
+
+	/**
+	 * 查询物模型列表.
+	 */
+	Result<List<ThingModelCO>> listThingModel();
 
 	/**
 	 * 查看物模型.

@@ -234,6 +234,15 @@ export default {
 	'iot.product.placeholder.remark': '请输入产品备注',
 	'iot.product.required.name': '请输入产品名称',
 	'iot.product.required.categoryId': '请选择产品类别',
+	'iot.product.thingModel': '物模型绑定',
+	'iot.product.thingModel.add': '新增物模型',
+	'iot.product.thingModel.locked': '已锁定',
+	'iot.product.thingModel.lockedTip': '已保存到后台的物模型已锁定，不允许修改或删除，仅支持继续新增',
+	'iot.product.thingModel.lockedError': '已绑定的物模型不允许删除或修改',
+	'iot.product.thingModel.noMore': '已选择全部可选物模型',
+	'iot.product.placeholder.thingModel': '请选择物模型',
+	'iot.product.required.thingModel': '请选择物模型',
+	'iot.product.duplicate.thingModel': '物模型不允许重复新增',
 
 	// iot/session
 	'iot.session.id': '会话ID',

@@ -26,6 +26,7 @@ import org.laokou.iot.product.convertor.ProductConvertor;
 import org.laokou.iot.product.dto.ProductGetQry;
 import org.laokou.iot.product.dto.clientobject.ProductCO;
 import org.laokou.iot.product.gatewayimpl.database.ProductMapper;
+import org.laokou.iot.product.gatewayimpl.database.ProductModelMapper;
 import org.springframework.stereotype.Component;
 
 /**
@@ -40,10 +41,14 @@ public class ProductGetQryExe {
 
 	private final ProductMapper productMapper;
 
+	private final ProductModelMapper productModelMapper;
+
 	public Result<ProductCO> execute(ProductGetQry qry) {
 		try {
 			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			return Result.ok(ProductConvertor.toClientObject(productMapper.selectById(qry.getId())));
+			ProductCO productCO = ProductConvertor.toClientObject(productMapper.selectById(qry.getId()));
+			productCO.setModelIds(productModelMapper.selectModelIdsByProductId(qry.getId()));
+			return Result.ok(productCO);
 		}
 		catch (Exception ex) {
 			log.error("查看产品详情失败，错误信息：{}", ex.getMessage(), ex);

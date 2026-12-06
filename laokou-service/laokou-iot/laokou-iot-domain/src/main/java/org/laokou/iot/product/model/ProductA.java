@@ -31,6 +31,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.io.Serial;
 import java.time.Instant;
+import java.util.List;
 
 /**
  * 产品聚合根.
@@ -92,6 +93,10 @@ public class ProductA extends AggregateRoot implements ValidateName {
 
 	public Instant getCreateTime() {
 		return isSave() ? super.createTime : null;
+	}
+
+	public List<Long> createBatchProductModelIds(int num) {
+		return idGenerator.getIds(num);
 	}
 
 	@Override

@@ -24,6 +24,7 @@ import org.laokou.common.i18n.common.constant.DateConstants;
 import org.laokou.common.i18n.dto.ClientObject;
 
 import java.time.Instant;
+import java.util.List;
 
 /**
  *
@@ -49,6 +50,9 @@ public class ProductCO extends ClientObject {
 
 	@Schema(name = "备注", description = "备注")
 	private String remark;
+
+	@Schema(name = "物模型IDS", description = "物模型IDS")
+	private List<Long> modelIds;
 
 	@Schema(name = "创建时间", description = "创建时间")
 	@JsonFormat(pattern = DateConstants.YYYY_B_MM_B_DD_HH_R_MM_R_SS, timezone = DateConstants.DEFAULT_TIMEZONE)

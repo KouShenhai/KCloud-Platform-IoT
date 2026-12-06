@@ -1,10 +1,14 @@
-import { ProductDrawer } from '@/pages/IoT/Device/ProductDrawer';
+import {
+	ProductDrawer,
+	type ThingModelOption,
+} from '@/pages/IoT/Device/ProductDrawer';
 import {
 	getProductById,
 	pageProduct,
 	removeProduct,
 } from '@/services/iot/product';
 import { listTreeProductCategory } from '@/services/iot/productCategory';
+import { listThingModel } from '@/services/iot/thingModel';
 import { trim } from '@/utils/format';
 import { useAccess, useIntl } from '@@/exports';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
@@ -28,6 +32,9 @@ export default () => {
 	const [ids, setIds] = useState<any>([]);
 	const [categoryTree, setCategoryTree] = useState<any[]>([]);
 	const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
+	const [thingModelOptions, setThingModelOptions] = useState<
+		ThingModelOption[]
+	>([]);
 	const [requestId, setRequestId] = useState('');
 
 	type TableColumns = {
@@ -83,6 +90,19 @@ export default () => {
 		setCategoryMap(buildCategoryMap(tree));
 	};
 
+	const getThingModelOptions = async () => {
+		const res = await listThingModel({});
+		const list = res?.data || [];
+		setThingModelOptions(
+			list.map((item: any) => ({
+				label: item?.code ? `${item.name} (${item.code})` : item?.name,
+				value: item?.id,
+				code: item?.code,
+				name: item?.name,
+			})),
+		);
+	};
+
 	const rowSelection: TableRowSelection<TableColumns> = {
 		onChange: (selectedRowKeys) => {
 			const selectedIds: number[] = [];
@@ -95,6 +115,7 @@ export default () => {
 
 	useEffect(() => {
 		getProductCategoryTree().catch(console.log);
+		getThingModelOptions().catch(console.log);
 	}, []);
 
 	const columns: ProColumns<TableColumns>[] = [
@@ -182,6 +203,7 @@ export default () => {
 					<a
 						key="get"
 						onClick={() => {
+							getThingModelOptions().catch(console.log);
 							getProductById({ id: record?.id }).then((res) => {
 								setTitle(t('iot.product.view'));
 								setDataSource(res?.data);
@@ -197,6 +219,7 @@ export default () => {
 					<a
 						key="modify"
 						onClick={() => {
+							getThingModelOptions().catch(console.log);
 							getProductById({ id: record?.id }).then((res) => {
 								setTitle(t('iot.product.modify'));
 								setDataSource(res?.data);
@@ -247,6 +270,7 @@ export default () => {
 				readOnly={readOnly}
 				dataSource={dataSource}
 				categoryTree={categoryTree}
+				thingModelOptions={thingModelOptions}
 				onComponent={async () => {
 					// @ts-ignore
 					actionRef?.current?.reload();
@@ -286,6 +310,7 @@ export default () => {
 							type="primary"
 							icon={<PlusOutlined />}
 							onClick={() => {
+								getThingModelOptions().catch(console.log);
 								setTitle(t('iot.product.insert'));
 								setRequestId(uuidV7());
 								setReadOnly(false);
@@ -299,6 +324,7 @@ export default () => {
 									cpId: undefined,
 									tpId: undefined,
 									remark: '',
+									modelIds: [],
 								});
 							}}
 						>

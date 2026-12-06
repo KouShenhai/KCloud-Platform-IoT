@@ -22,7 +22,9 @@ import org.laokou.common.i18n.util.ParamValidator;
 import org.laokou.iot.product.category.gatewayimpl.database.ProductCategoryMapper;
 import org.laokou.iot.product.gatewayimpl.database.ProductMapper;
 import org.laokou.iot.product.model.ProductA;
+import org.laokou.iot.product.gatewayimpl.database.ProductModelMapper;
 import org.laokou.iot.product.model.validator.ProductParamValidator;
+import org.laokou.iot.thing.model.gatewayimpl.database.ThingModelMapper;
 import org.springframework.stereotype.Component;
 
 /**
@@ -36,6 +38,10 @@ public class ModifyProductParamValidator implements ProductParamValidator {
 
 	private final ProductCategoryMapper productCategoryMapper;
 
+	private final ThingModelMapper thingModelMapper;
+
+	private final ProductModelMapper productModelMapper;
+
 	@Override
 	public void validateProduct(ProductA productA) {
 		ParamValidator.validate(productA.getValidateName(),
@@ -45,7 +51,10 @@ public class ModifyProductParamValidator implements ProductParamValidator {
 				org.laokou.iot.product.service.validator.ProductParamValidator.validateName(productA, productMapper),
 				// 校验产品类别
 				org.laokou.iot.product.service.validator.ProductParamValidator.validateCategoryId(productA,
-						productCategoryMapper));
+						productCategoryMapper),
+				// 校验物模型绑定
+				org.laokou.iot.product.service.validator.ProductParamValidator.validateModelIds(productA,
+						thingModelMapper, productModelMapper));
 	}
 
 }

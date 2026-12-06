@@ -19,6 +19,7 @@ package org.laokou.iot.product.ability;
 
 import lombok.RequiredArgsConstructor;
 import org.laokou.iot.product.gateway.ProductGateway;
+import org.laokou.iot.product.gateway.ProductModelGateway;
 import org.laokou.iot.product.model.ProductA;
 import org.springframework.stereotype.Component;
 
@@ -34,16 +35,21 @@ public class ProductDomainService {
 
 	private final ProductGateway productGateway;
 
+	private final ProductModelGateway productModelGateway;
+
 	public void createProduct(ProductA productA) {
 		productGateway.createProduct(productA);
+		productModelGateway.createProductModel(productA);
 	}
 
 	public void updateProduct(ProductA productA) {
 		productGateway.updateProduct(productA);
+		productModelGateway.updateProductModel(productA);
 	}
 
 	public void deleteProduct(Long[] ids) {
 		productGateway.deleteProduct(ids);
+		productModelGateway.deleteProductModel(ids);
 	}
 
 }

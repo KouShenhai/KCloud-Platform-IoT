@@ -22,7 +22,9 @@ import org.laokou.iot.product.factory.ProductDomainFactory;
 import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductDO;
 import org.laokou.iot.product.model.ProductA;
 import org.laokou.iot.product.model.entity.ProductE;
+import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductModelDO;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -62,6 +64,22 @@ public final class ProductConvertor {
 		return productCO;
 	}
 
+	public static List<ProductModelDO> toDataObjects(ProductA productA) {
+		Long productId = productA.getId();
+		List<Long> modelIds = productA.getProductE().getModelIds();
+		int num = modelIds.size();
+		List<Long> ids = productA.createBatchProductModelIds(num);
+		List<ProductModelDO> list = new ArrayList<>(num);
+		for (int i = 0; i < num; i++) {
+			ProductModelDO productModelDO = new ProductModelDO();
+			productModelDO.setId(ids.get(i));
+			productModelDO.setProductId(productId);
+			productModelDO.setModelId(modelIds.get(i));
+			list.add(productModelDO);
+		}
+		return list;
+	}
+
 	public static ProductE toEntity(ProductCO productCO) {
 		return ProductDomainFactory.createProductE()
 			.toBuilder()
@@ -70,6 +88,7 @@ public final class ProductConvertor {
 			.categoryId(productCO.getCategoryId())
 			.imgUrl(productCO.getImgUrl())
 			.remark(productCO.getRemark())
+			.modelIds(productCO.getModelIds())
 			.build();
 	}
 

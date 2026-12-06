@@ -17,6 +17,8 @@ declare namespace API {
 		tpId?: number;
 		/** 备注 */
 		remark?: string;
+		/** 物模型IDS */
+		modelIds?: number[];
 		/** 创建时间 */
 		createTime?: string;
 	};
@@ -226,6 +228,8 @@ declare namespace API {
 	type ThingModelModifyCmd = {
 		co?: ThingModelCO;
 	};
+
+	type ThingModelListQry = {};
 
 	type ThingModelPageQry = {
 		pageNum?: number;

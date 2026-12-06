@@ -27,6 +27,7 @@ import org.laokou.common.i18n.annotation.Entity;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  *
@@ -69,5 +70,10 @@ public class ProductE implements Serializable {
 	 * 备注.
 	 */
 	private String remark;
+
+	/**
+	 * 物模型IDS.
+	 */
+	private List<Long> modelIds;
 
 }
