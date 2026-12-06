@@ -21,6 +21,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.laokou.common.mybatisplus.mapper.CrudMapper;
 import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductModelDO;
+import org.laokou.iot.thing.model.gatewayimpl.database.dataobject.ThingModelDO;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -36,5 +37,7 @@ import java.util.List;
 public interface ProductModelMapper extends CrudMapper<Long, Integer, ProductModelDO> {
 
 	List<Long> selectModelIdsByProductId(@Param("productId") Long productId);
+
+	List<ThingModelDO> selectThingModelsByProductId(@Param("productId") Long productId);
 
 }

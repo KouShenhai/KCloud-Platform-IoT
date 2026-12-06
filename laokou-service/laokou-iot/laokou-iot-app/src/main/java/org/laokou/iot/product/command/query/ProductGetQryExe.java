@@ -46,9 +46,7 @@ public class ProductGetQryExe {
 	public Result<ProductCO> execute(ProductGetQry qry) {
 		try {
 			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			ProductCO productCO = ProductConvertor.toClientObject(productMapper.selectById(qry.getId()));
-			productCO.setModelIds(productModelMapper.selectModelIdsByProductId(qry.getId()));
-			return Result.ok(productCO);
+			return Result.ok(ProductConvertor.toClientObject(productMapper.selectById(qry.getId()), productModelMapper.selectThingModelsByProductId(qry.getId())));
 		}
 		catch (Exception ex) {
 			log.error("查看产品详情失败，错误信息：{}", ex.getMessage(), ex);

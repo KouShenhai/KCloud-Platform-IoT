@@ -63,4 +63,20 @@
 		and del_flag = 0
 	</select>
 
+	<select id="selectThingModelsByProductId"
+			resultType="org.laokou.iot.thing.model.gatewayimpl.database.dataobject.ThingModelDO">
+		SELECT tm.id,
+		       tm."name",
+		       tm.code,
+		       tm.data_type,
+		       tm.remark
+		from iot_product_model pm
+		inner join iot_thing_model tm on pm.model_id = tm.id
+		where pm.product_id = #{productId}
+		  and pm.del_flag = 0
+      and tm.del_flag = 0
+		order by tm.sort asc
+		order by tm.id desc
+	</select>
+
 </mapper>

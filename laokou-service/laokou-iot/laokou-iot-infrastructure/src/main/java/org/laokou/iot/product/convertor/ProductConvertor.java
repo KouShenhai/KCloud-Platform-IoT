@@ -23,6 +23,8 @@ import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductDO;
 import org.laokou.iot.product.model.ProductA;
 import org.laokou.iot.product.model.entity.ProductE;
 import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductModelDO;
+import org.laokou.iot.thing.model.convertor.ThingModelConvertor;
+import org.laokou.iot.thing.model.gatewayimpl.database.dataobject.ThingModelDO;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,10 +52,17 @@ public final class ProductConvertor {
 	}
 
 	public static List<ProductCO> toClientObjects(List<ProductDO> list) {
-		return list.stream().map(ProductConvertor::toClientObject).toList();
+		return list.stream().map(ProductConvertor::toClientObj).toList();
 	}
 
-	public static ProductCO toClientObject(ProductDO productDO) {
+	public static ProductCO toClientObject(ProductDO productDO, List<ThingModelDO> thingModels) {
+		ProductCO productCO = toClientObj(productDO);
+		productCO.setThingModels(ThingModelConvertor.toClientObjects(thingModels));
+		productCO.setModelIds(thingModels.stream().map(ThingModelDO::getId).toList());
+		return productCO;
+	}
+
+	public static ProductCO toClientObj(ProductDO productDO) {
 		ProductCO productCO = new ProductCO();
 		productCO.setId(productDO.getId());
 		productCO.setName(productDO.getName());
