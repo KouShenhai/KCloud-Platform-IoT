@@ -28,7 +28,6 @@ CREATE TABLE "public"."iot_device" (
 "dept_id" int8 NOT NULL DEFAULT 1,
 "sn" varchar(64)  NOT NULL,
 "name" varchar(50)  NOT NULL,
-"state" int2 NOT NULL DEFAULT 1,
 "longitude" float8,
 "latitude" float8,
 "img_url" varchar(400),
@@ -48,7 +47,6 @@ COMMENT ON COLUMN "public"."iot_device"."version" IS '版本号';
 COMMENT ON COLUMN "public"."iot_device"."tenant_id" IS '租户ID';
 COMMENT ON COLUMN "public"."iot_device"."dept_id" IS '部门ID';
 COMMENT ON COLUMN "public"."iot_device"."name" IS '设备名称';
-COMMENT ON COLUMN "public"."iot_device"."state" IS '设备状态 0在线 1离线';
 COMMENT ON COLUMN "public"."iot_device"."longitude" IS '设备经度';
 COMMENT ON COLUMN "public"."iot_device"."latitude" IS '设备纬度';
 COMMENT ON COLUMN "public"."iot_device"."img_url" IS '设备图片URL';

@@ -45,4 +45,11 @@ final class GatewayParamValidator {
 		return ParamValidator.validate();
 	}
 
+	static ParamValidator.Validate validateSn(GatewayA gatewayA) {
+		if (!StringUtils.hasText(gatewayA.getGatewayE().getSn())) {
+			return ParamValidator.invalidate("网关序列号不能为空");
+		}
+		return ParamValidator.validate();
+	}
+
 }

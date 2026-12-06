@@ -35,6 +35,8 @@ public class ModifyGatewayParamValidator implements GatewayParamValidator {
 		ParamValidator.validate(gatewayA.getValidateName(),
 				// 校验网关ID
 				org.laokou.iot.gateway.service.validator.GatewayParamValidator.validateId(gatewayA),
+				// 校验序列号
+				org.laokou.iot.gateway.service.validator.GatewayParamValidator.validateSn(gatewayA),
 				// 校验网关名称
 				org.laokou.iot.gateway.service.validator.GatewayParamValidator.validateName(gatewayA));
 	}

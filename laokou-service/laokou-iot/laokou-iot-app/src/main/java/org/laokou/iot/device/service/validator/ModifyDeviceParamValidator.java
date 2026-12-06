@@ -48,8 +48,6 @@ public class ModifyDeviceParamValidator implements DeviceParamValidator {
 				org.laokou.iot.device.service.validator.DeviceParamValidator.validateSn(deviceA, deviceMapper),
 				// 校验设备名称
 				org.laokou.iot.device.service.validator.DeviceParamValidator.validateName(deviceA),
-				// 校验设备状态
-				org.laokou.iot.device.service.validator.DeviceParamValidator.validateStatus(deviceA),
 				// 校验产品ID
 				org.laokou.iot.device.service.validator.DeviceParamValidator.validateProductId(deviceA, productMapper),
 				// 校验网关ID

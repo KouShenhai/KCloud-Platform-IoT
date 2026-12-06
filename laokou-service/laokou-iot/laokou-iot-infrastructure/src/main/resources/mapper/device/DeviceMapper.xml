@@ -24,7 +24,6 @@
 		id,
 		sn,
 		"name",
-		state as status,
 		longitude,
 		latitude,
 		img_url,
@@ -42,9 +41,6 @@
 		</if>
 		<if test="pageQuery.name != null and pageQuery.name != ''">
 			and "name" like #{pageQuery.name}
-		</if>
-		<if test="pageQuery.status != null">
-			and state = #{pageQuery.status}
 		</if>
 		<if test="pageQuery.productId != null">
 			and product_id = #{pageQuery.productId}

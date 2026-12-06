@@ -33,6 +33,8 @@ public class SaveGatewayParamValidator implements GatewayParamValidator {
 	@Override
 	public void validateGateway(GatewayA gatewayA) {
 		ParamValidator.validate(gatewayA.getValidateName(),
+				// 校验序列号
+				org.laokou.iot.gateway.service.validator.GatewayParamValidator.validateSn(gatewayA),
 				// 校验会话名称
 				org.laokou.iot.gateway.service.validator.GatewayParamValidator.validateName(gatewayA));
 	}

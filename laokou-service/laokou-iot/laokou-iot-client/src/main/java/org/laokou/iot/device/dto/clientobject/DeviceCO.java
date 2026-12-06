@@ -23,6 +23,7 @@ import lombok.Data;
 import org.laokou.common.i18n.common.constant.DateConstants;
 import org.laokou.common.i18n.dto.ClientObject;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 /**
@@ -44,14 +45,11 @@ public class DeviceCO extends ClientObject {
 	@Schema(name = "设备名称", description = "设备名称")
 	private String name;
 
-	@Schema(name = "设备状态 0在线 1离线", description = "设备状态 0在线 1离线")
-	private Integer status;
-
 	@Schema(name = "设备经度", description = "设备经度")
-	private Double longitude;
+	private BigDecimal longitude;
 
 	@Schema(name = "设备纬度", description = "设备纬度")
-	private Double latitude;
+	private BigDecimal latitude;
 
 	@Schema(name = "设备图片URL", description = "设备图片URL")
 	private String imgUrl;
