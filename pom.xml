@@ -143,7 +143,7 @@
     <!-- mybatis-plus版本 -->
     <mybatis-plus.version>3.5.19</mybatis-plus.version>
     <!-- nacos版本 -->
-    <nacos.version>3.3.0</nacos.version>
+    <nacos.version>3.3.1</nacos.version>
     <!-- micrometer-tracing版本 -->
     <micrometer-tracing.version>1.8.0</micrometer-tracing.version>
     <!-- netty版本 -->
