@@ -135,13 +135,14 @@ export const GatewayDrawer: React.FC<GatewayDrawerProps> = ({
 				disabled={loading}
 				readonly={readOnly}
 				name="sessionId"
-				label="绑定会话"
+				label={t('iot.gateway.sessionId')}
+				placeholder={t('iot.gateway.placeholder.sessionId')}
 				options={sessionOptions}
 				rules={[
 					{
 						required: true,
-						message: "请选择会话",
-					}
+						message: t('iot.gateway.required.sessionId'),
+					},
 				]}
 			/>
 
