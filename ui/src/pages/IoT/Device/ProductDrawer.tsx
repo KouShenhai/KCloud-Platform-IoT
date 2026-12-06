@@ -86,7 +86,7 @@ const BoundThingModelTable: React.FC<BoundThingModelTableProps> = ({
 			{
 				title: t('iot.thingModel.dataType'),
 				dataIndex: 'dataType',
-				width: 96,
+				width: 120,
 				ellipsis: true,
 				render: (text) => text || '-',
 			},
@@ -297,7 +297,7 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 		<>
 			<DrawerForm<ProductFormValues>
 				form={form}
-				width={680}
+				width={800}
 				open={modalVisit}
 				title={title}
 				drawerProps={{

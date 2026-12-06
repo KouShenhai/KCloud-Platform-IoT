@@ -220,7 +220,7 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 			dataIndex: 'dataType',
 			valueType: 'text',
 			search: false,
-			width: 100,
+			width: 120,
 			ellipsis: true,
 		},
 		{
@@ -258,7 +258,7 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 		<Modal
 			open={open}
 			title={t('iot.product.thingModel.selectTitle')}
-			width={980}
+			width={1000}
 			destroyOnHidden
 			maskClosable={false}
 			onCancel={onCancel}
