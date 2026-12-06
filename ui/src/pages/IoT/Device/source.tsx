@@ -120,7 +120,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},

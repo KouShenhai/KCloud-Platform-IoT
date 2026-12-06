@@ -87,7 +87,7 @@ export default () => {
 		{
 			title: t('sys.menu.name'),
 			dataIndex: 'name',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 			width: 220,
 		},
@@ -95,14 +95,14 @@ export default () => {
 			title: t('sys.menu.path'),
 			dataIndex: 'path',
 			ellipsis: true,
-			hideInSearch: true,
+			search: false,
 			width: 180,
 		},
 		{
 			title: t('sys.menu.permission'),
 			dataIndex: 'permission',
 			ellipsis: true,
-			hideInSearch: true,
+			search: false,
 			width: 180,
 		},
 		{
@@ -133,7 +133,7 @@ export default () => {
 			title: t('sys.menu.type'),
 			dataIndex: 'type',
 			ellipsis: true,
-			hideInSearch: true,
+			search: false,
 			renderFormItem: (_, { defaultRender }) => {
 				return defaultRender(_);
 			},
@@ -179,7 +179,7 @@ export default () => {
 			title: t('sys.menu.status'),
 			dataIndex: 'status',
 			ellipsis: true,
-			hideInSearch: true,
+			search: false,
 			render: (_, record) => (
 				<Switch
 					checkedChildren={t('common.enable')}
@@ -192,7 +192,7 @@ export default () => {
 		{
 			title: t('sys.menu.sort'),
 			dataIndex: 'sort',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 		},
 		{
@@ -200,7 +200,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},

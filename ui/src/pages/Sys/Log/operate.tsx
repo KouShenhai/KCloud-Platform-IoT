@@ -130,7 +130,7 @@ export default () => {
 			title: t('sys.operateLog.address'),
 			dataIndex: 'address',
 			ellipsis: true,
-			hideInSearch: true,
+			search: false,
 		},
 		{
 			title: t('sys.operateLog.status'),
@@ -156,7 +156,7 @@ export default () => {
 		{
 			title: t('sys.operateLog.status'),
 			dataIndex: 'status',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 			valueEnum: {
 				'0': { text: t('sys.commonLog.success'), status: 'Success' },
@@ -176,7 +176,7 @@ export default () => {
 		{
 			title: t('sys.operateLog.costTime'),
 			dataIndex: 'costTime',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 		},
 		{
@@ -184,7 +184,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},

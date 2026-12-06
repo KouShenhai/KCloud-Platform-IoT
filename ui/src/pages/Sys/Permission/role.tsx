@@ -141,7 +141,7 @@ export default () => {
 		{
 			title: t('sys.role.sort'),
 			dataIndex: 'sort',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 			width: 200,
 		},
@@ -150,7 +150,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},

@@ -156,7 +156,7 @@ export default () => {
 			title: t('iot.thingModel.spec'),
 			dataIndex: 'spec',
 			valueType: 'text',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 			renderFormItem: (_, { defaultRender }) => {
 				return defaultRender(_);
@@ -247,14 +247,14 @@ export default () => {
 			title: t('iot.thingModel.sort'),
 			dataIndex: 'sort',
 			valueType: 'text',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 		},
 		{
 			title: t('iot.thingModel.remark'),
 			dataIndex: 'remark',
 			valueType: 'text',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 		},
 		{
@@ -262,7 +262,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},

@@ -72,12 +72,12 @@ export default () => {
 			dataIndex: 'name',
 			ellipsis: true,
 			valueType: 'text',
-			hideInSearch: true,
+			search: false,
 		},
 		{
 			title: t('iot.productCategory.sort'),
 			dataIndex: 'sort',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 		},
 		{
@@ -85,7 +85,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},

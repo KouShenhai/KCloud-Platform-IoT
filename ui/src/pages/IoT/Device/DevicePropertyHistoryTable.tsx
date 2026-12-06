@@ -74,7 +74,7 @@ export const DevicePropertyHistoryTable = ({
 			key: 'reportTime',
 			dataIndex: 'reportTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 170,
 		},
 		{
@@ -105,7 +105,7 @@ export const DevicePropertyHistoryTable = ({
 		{
 			title: t('iot.device.history.properties'),
 			dataIndex: 'properties',
-			hideInSearch: true,
+			search: false,
 			render: (_, record) => {
 				const entries = Object.entries(record?.properties ?? {});
 				if (entries.length === 0) {

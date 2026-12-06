@@ -309,7 +309,7 @@ export default () => {
 		{
 			title: t('sys.dict.status'),
 			dataIndex: 'status',
-			hideInSearch: true,
+			search: false,
 			width: 150,
 			render: (_, record) => (
 				<Switch
@@ -324,7 +324,7 @@ export default () => {
 			title: t('sys.dict.remark'),
 			dataIndex: 'remark',
 			ellipsis: true,
-			hideInSearch: true,
+			search: false,
 			width: 150,
 		},
 		{
@@ -332,7 +332,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},
@@ -452,7 +452,7 @@ export default () => {
 		{
 			title: t('sys.dictItem.status'),
 			dataIndex: 'status',
-			hideInSearch: true,
+			search: false,
 			width: 170,
 			render: (_, record) => (
 				<Switch
@@ -466,14 +466,14 @@ export default () => {
 		{
 			title: t('sys.dictItem.sort'),
 			dataIndex: 'sort',
-			hideInSearch: true,
+			search: false,
 			width: 170,
 			ellipsis: true,
 		},
 		{
 			title: t('sys.dictItem.remark'),
 			dataIndex: 'remark',
-			hideInSearch: true,
+			search: false,
 			width: 170,
 			ellipsis: true,
 		},
@@ -482,7 +482,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},

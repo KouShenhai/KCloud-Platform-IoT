@@ -160,7 +160,7 @@ export default () => {
 			disable: true,
 			title: t('sys.user.superAdmin'),
 			dataIndex: 'superAdmin',
-			hideInSearch: true,
+			search: false,
 			width: 120,
 			renderFormItem: (_, { defaultRender }) => {
 				return defaultRender(_);
@@ -206,7 +206,7 @@ export default () => {
 		{
 			title: t('sys.user.status'),
 			dataIndex: 'status',
-			hideInSearch: true,
+			search: false,
 			render: (_, record) => (
 				<Switch
 					checkedChildren={t('common.enable')}
@@ -221,7 +221,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},

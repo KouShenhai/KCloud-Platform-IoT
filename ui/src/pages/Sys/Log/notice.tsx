@@ -115,7 +115,7 @@ export default () => {
 		{
 			title: t('sys.noticeLog.status'),
 			dataIndex: 'status',
-			hideInSearch: true,
+			search: false,
 			valueEnum: {
 				'0': { text: t('sys.commonLog.success'), status: 'Success' },
 				'1': { text: t('sys.commonLog.fail'), status: 'Error' },
@@ -136,7 +136,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},
