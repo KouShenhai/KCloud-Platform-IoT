@@ -270,7 +270,7 @@ COMMENT ON COLUMN "public"."iot_product"."remark" IS '备注';
 COMMENT ON TABLE "public"."iot_product" IS '产品';
 ALTER TABLE "public"."iot_product" ADD CONSTRAINT "iot_product_pkey" PRIMARY KEY ("id");
 
-INSERT INTO "public"."iot_product" VALUES (1, 1, 1, '2026-12-06 14:06:27.150626', '2026-12-06 14:07:33.348671', 0, 1, 1, 1, '数控机床', 4, NULL, '数控机床');
+INSERT INTO "public"."iot_product" VALUES (1, 1, 1, '2026-12-06 14:06:27.150626', '2026-12-06 14:07:33.348671', 0, 1, 1, 1, '三菱数控机床', 4, NULL, '三菱数控机床');
 
 DROP TABLE IF EXISTS "public"."iot_product_category";
 CREATE TABLE "public"."iot_product_category" (
@@ -308,7 +308,7 @@ ALTER TABLE "public"."iot_product_category" ADD CONSTRAINT "iot_product_category
 INSERT INTO "public"."iot_product_category" VALUES (1, 1, 1, '2026-07-03 00:00:23.140062', '2026-07-03 00:00:23.140612', 0, 0, 1, 1, 'CNC', 1, 0, 'CNC');
 INSERT INTO "public"."iot_product_category" VALUES (2, 1, 1, '2026-07-03 00:02:36.089231', '2026-07-03 00:02:36.089231', 0, 0, 1, 1, 'SMT', 2, 0, 'SMT');
 INSERT INTO "public"."iot_product_category" VALUES (3, 1, 1, '2026-07-03 00:02:52.786641', '2026-07-03 00:02:52.786641', 0, 0, 1, 1, 'PLC', 3, 0, 'PLC');
-INSERT INTO "public"."iot_product_category" VALUES (4, 1, 1, '2026-07-03 00:03:47.760947', '2026-07-03 00:03:47.760947', 0, 0, 1, 1, '数控车床', 1, 1, '数控车床');
+INSERT INTO "public"."iot_product_category" VALUES (4, 1, 1, '2026-07-03 00:03:47.760947', '2026-07-03 00:03:47.760947', 0, 0, 1, 1, '数控机床', 1, 1, '数控机床');
 
 
 DROP TABLE IF EXISTS "public"."iot_product_model";
