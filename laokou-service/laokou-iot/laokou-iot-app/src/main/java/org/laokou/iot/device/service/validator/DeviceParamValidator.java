@@ -25,14 +25,11 @@ import org.laokou.iot.device.gatewayimpl.database.DeviceMapper;
 import org.laokou.iot.device.gatewayimpl.database.dataobject.DeviceDO;
 import org.laokou.iot.device.model.DeviceA;
 import org.laokou.iot.device.model.entity.DeviceE;
-import org.laokou.iot.device.model.enums.State;
 import org.laokou.iot.gateway.gatewayimpl.database.GatewayMapper;
 import org.laokou.iot.gateway.gatewayimpl.database.dataobject.GatewayDO;
 import org.laokou.iot.product.gatewayimpl.database.ProductMapper;
 import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductDO;
 import org.springframework.util.StringUtils;
-
-import java.util.Arrays;
 
 /**
  * @author laokou
@@ -90,17 +87,6 @@ final class DeviceParamValidator {
 		return ParamValidator.validate();
 	}
 
-	static ParamValidator.Validate validateStatus(DeviceA deviceA) {
-		Integer status = deviceA.getDeviceE().getStatus();
-		if (ObjectUtils.isNull(status)) {
-			return ParamValidator.invalidate("设备状态不能为空");
-		}
-		if (!Arrays.stream(State.values()).map(State::getCode).toList().contains(status)) {
-			return ParamValidator.invalidate("设备状态不存在");
-		}
-		return ParamValidator.validate();
-	}
-
 	static ParamValidator.Validate validateProductId(DeviceA deviceA, ProductMapper productMapper) {
 		Long productId = deviceA.getDeviceE().getProductId();
 		if (ObjectUtils.isNull(productId)) {
@@ -115,7 +101,7 @@ final class DeviceParamValidator {
 	static ParamValidator.Validate validateGatewayId(DeviceA deviceA, GatewayMapper gatewayMapper) {
 		Long gatewayId = deviceA.getDeviceE().getGatewayId();
 		if (ObjectUtils.isNull(gatewayId)) {
-			return ParamValidator.validate();
+			return ParamValidator.invalidate("网关ID不能为空");
 		}
 		if (gatewayMapper.selectCount(Wrappers.lambdaQuery(GatewayDO.class).eq(GatewayDO::getId, gatewayId)) == 0) {
 			return ParamValidator.invalidate("网关不存在");

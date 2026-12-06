@@ -22,7 +22,11 @@ import org.laokou.iot.product.factory.ProductDomainFactory;
 import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductDO;
 import org.laokou.iot.product.model.ProductA;
 import org.laokou.iot.product.model.entity.ProductE;
+import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductModelDO;
+import org.laokou.iot.thing.model.convertor.ThingModelConvertor;
+import org.laokou.iot.thing.model.gatewayimpl.database.dataobject.ThingModelDO;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -42,30 +46,47 @@ public final class ProductConvertor {
 		productDO.setId(productA.getId());
 		productDO.setName(productE.getName());
 		productDO.setCategoryId(productE.getCategoryId());
-		productDO.setDeviceType(productE.getDeviceType());
 		productDO.setImgUrl(productE.getImgUrl());
-		productDO.setCpId(productE.getCpId());
-		productDO.setTpId(productE.getTpId());
 		productDO.setRemark(productE.getRemark());
 		return productDO;
 	}
 
 	public static List<ProductCO> toClientObjects(List<ProductDO> list) {
-		return list.stream().map(ProductConvertor::toClientObject).toList();
+		return list.stream().map(ProductConvertor::toClientObj).toList();
 	}
 
-	public static ProductCO toClientObject(ProductDO productDO) {
+	public static ProductCO toClientObject(ProductDO productDO, List<ThingModelDO> thingModels) {
+		ProductCO productCO = toClientObj(productDO);
+		productCO.setThingModels(ThingModelConvertor.toClientObjects(thingModels));
+		productCO.setModelIds(thingModels.stream().map(ThingModelDO::getId).toList());
+		return productCO;
+	}
+
+	public static ProductCO toClientObj(ProductDO productDO) {
 		ProductCO productCO = new ProductCO();
 		productCO.setId(productDO.getId());
 		productCO.setName(productDO.getName());
 		productCO.setCategoryId(productDO.getCategoryId());
-		productCO.setDeviceType(productDO.getDeviceType());
 		productCO.setImgUrl(productDO.getImgUrl());
-		productCO.setCpId(productDO.getCpId());
-		productCO.setTpId(productDO.getTpId());
 		productCO.setRemark(productDO.getRemark());
 		productCO.setCreateTime(productDO.getCreateTime());
 		return productCO;
+	}
+
+	public static List<ProductModelDO> toDataObjects(ProductA productA) {
+		Long productId = productA.getId();
+		List<Long> modelIds = productA.getProductE().getModelIds();
+		int num = modelIds.size();
+		List<Long> ids = productA.createBatchProductModelIds(num);
+		List<ProductModelDO> list = new ArrayList<>(num);
+		for (int i = 0; i < num; i++) {
+			ProductModelDO productModelDO = new ProductModelDO();
+			productModelDO.setId(ids.get(i));
+			productModelDO.setProductId(productId);
+			productModelDO.setModelId(modelIds.get(i));
+			list.add(productModelDO);
+		}
+		return list;
 	}
 
 	public static ProductE toEntity(ProductCO productCO) {
@@ -74,11 +95,9 @@ public final class ProductConvertor {
 			.id(productCO.getId())
 			.name(productCO.getName())
 			.categoryId(productCO.getCategoryId())
-			.deviceType(productCO.getDeviceType())
 			.imgUrl(productCO.getImgUrl())
-			.cpId(productCO.getCpId())
-			.tpId(productCO.getTpId())
 			.remark(productCO.getRemark())
+			.modelIds(productCO.getModelIds())
 			.build();
 	}
 

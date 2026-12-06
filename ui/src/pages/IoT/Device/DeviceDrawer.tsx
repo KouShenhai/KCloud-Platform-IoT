@@ -28,7 +28,6 @@ type TableColumns = {
 	id: number;
 	sn: string | undefined;
 	name: string | undefined;
-	status: number | undefined;
 	productId: number | undefined;
 	gatewayId: number | undefined;
 	longitude: number | undefined;
@@ -145,30 +144,6 @@ export const DeviceDrawer: React.FC<DeviceDrawerProps> = ({
 
 			<ProFormSelect
 				disabled={loading}
-				name="status"
-				label={t('iot.device.status')}
-				readonly={readOnly}
-				placeholder={t('iot.device.placeholder.status')}
-				rules={[
-					{
-						required: true,
-						message: t('iot.device.required.status'),
-					},
-				]}
-				options={[
-					{
-						value: 0,
-						label: t('iot.device.status.online'),
-					},
-					{
-						value: 1,
-						label: t('iot.device.status.offline'),
-					},
-				]}
-			/>
-
-			<ProFormSelect
-				disabled={loading}
 				name="productId"
 				label={t('iot.device.productId')}
 				readonly={readOnly}
@@ -191,6 +166,12 @@ export const DeviceDrawer: React.FC<DeviceDrawerProps> = ({
 				allowClear={true}
 				placeholder={t('iot.device.placeholder.gatewayId')}
 				options={gatewayOptions}
+				rules={[
+					{
+						required: true,
+						message: t('iot.device.required.gatewayId'),
+					},
+				]}
 			/>
 
 			<ProFormDigit
@@ -209,15 +190,6 @@ export const DeviceDrawer: React.FC<DeviceDrawerProps> = ({
 				label={t('iot.device.latitude')}
 				placeholder={t('iot.device.placeholder.latitude')}
 				fieldProps={{ precision: 6 }}
-			/>
-
-			<ProFormText
-				disabled={loading}
-				readonly={readOnly}
-				name="imgUrl"
-				label={t('iot.device.imgUrl')}
-				placeholder={t('iot.device.placeholder.imgUrl')}
-				fieldProps={{ maxLength: 400 }}
 			/>
 
 			<ProFormText

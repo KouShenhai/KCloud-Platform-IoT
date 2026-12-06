@@ -15,36 +15,30 @@
  *
  */
 
-package org.laokou.iot.product.model.enums;
+package org.laokou.iot.product.gatewayimpl.database.dataobject;
 
-import lombok.Getter;
-import org.laokou.common.i18n.util.EnumParser;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import org.laokou.common.mybatisplus.mapper.BaseDO;
 
 /**
- * 产品设备类型枚举.
+ *
+ * 产品模型数据对象.
  *
  * @author laokou
  */
-@Getter
-public enum DeviceType {
+@Data
+@TableName("iot_product_model")
+public class ProductModelDO extends BaseDO {
 
-	DIRECT(1, "直连设备"),
+	/**
+	 * 产品ID.
+	 */
+	private Long productId;
 
-	GATEWAY(2, "网关设备"),
-
-	MONITOR(3, "监控设备");
-
-	private final Integer code;
-
-	private final String desc;
-
-	DeviceType(Integer code, String desc) {
-		this.code = code;
-		this.desc = desc;
-	}
-
-	public static DeviceType getByCode(Integer code) {
-		return EnumParser.parse(DeviceType.class, DeviceType::getCode, code);
-	}
+	/**
+	 * 模型ID.
+	 */
+	private Long modelId;
 
 }

@@ -19,18 +19,24 @@ package org.laokou.iot.product.service.validator;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.laokou.common.context.util.UserUtils;
+import org.laokou.common.core.util.CollectionExtUtils;
 import org.laokou.common.i18n.util.ObjectUtils;
 import org.laokou.common.i18n.util.ParamValidator;
 import org.laokou.iot.product.category.gatewayimpl.database.ProductCategoryMapper;
 import org.laokou.iot.product.category.gatewayimpl.database.dataobject.ProductCategoryDO;
 import org.laokou.iot.product.gatewayimpl.database.ProductMapper;
+import org.laokou.iot.product.gatewayimpl.database.ProductModelMapper;
 import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductDO;
 import org.laokou.iot.product.model.ProductA;
 import org.laokou.iot.product.model.entity.ProductE;
-import org.laokou.iot.product.model.enums.DeviceType;
+import org.laokou.iot.thing.model.gatewayimpl.database.ThingModelMapper;
+import org.laokou.iot.thing.model.gatewayimpl.database.dataobject.ThingModelDO;
 import org.springframework.util.StringUtils;
 
-import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * @author laokou
@@ -83,35 +89,21 @@ final class ProductParamValidator {
 		return ParamValidator.validate();
 	}
 
-	static ParamValidator.Validate validateDeviceType(ProductA productA) {
-		Integer deviceType = productA.getProductE().getDeviceType();
-		if (ObjectUtils.isNull(deviceType)) {
-			return ParamValidator.invalidate("设备类型不能为空");
+	static ParamValidator.Validate validateModelIds(ProductA productA, ThingModelMapper thingModelMapper,
+			ProductModelMapper productModelMapper) {
+		List<Long> modelIds = productA.getProductE().getModelIds();
+		Set<Long> modelIdSet = new HashSet<>(modelIds.stream().filter(Objects::nonNull).toList());
+		if (CollectionExtUtils.isEmpty(modelIdSet)) {
+			return ParamValidator.invalidate("物模型IDS不能为空");
 		}
-		if (!Arrays.stream(DeviceType.values()).map(DeviceType::getCode).toList().contains(deviceType)) {
-			return ParamValidator.invalidate("设备类型不存在");
+		Long count = thingModelMapper
+			.selectCount(Wrappers.lambdaQuery(ThingModelDO.class).in(ThingModelDO::getId, modelIdSet));
+		if (count != modelIdSet.size()) {
+			return ParamValidator.invalidate("物模型不存在");
 		}
-		return ParamValidator.validate();
-	}
-
-	static ParamValidator.Validate validateCpId(ProductA productA) {
-		Long cpId = productA.getProductE().getCpId();
-		if (ObjectUtils.isNull(cpId)) {
-			return ParamValidator.invalidate("通讯协议ID不能为空");
-		}
-		if (cpId < 1) {
-			return ParamValidator.invalidate("通讯协议ID必须大于0");
-		}
-		return ParamValidator.validate();
-	}
-
-	static ParamValidator.Validate validateTpId(ProductA productA) {
-		Long tpId = productA.getProductE().getTpId();
-		if (ObjectUtils.isNull(tpId)) {
-			return ParamValidator.invalidate("传输协议ID不能为空");
-		}
-		if (tpId < 1) {
-			return ParamValidator.invalidate("传输协议ID必须大于0");
+		if (productA.isModify()
+				&& !modelIdSet.containsAll(productModelMapper.selectModelIdsByProductId(productA.getId()))) {
+			return ParamValidator.invalidate("已绑定的物模型不允许删除");
 		}
 		return ParamValidator.validate();
 	}

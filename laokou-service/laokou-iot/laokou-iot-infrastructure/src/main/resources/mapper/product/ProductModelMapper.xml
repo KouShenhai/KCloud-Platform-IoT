@@ -18,10 +18,10 @@
  */
 -->
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="org.laokou.iot.product.model.gatewayimpl.database.ProductModelMapper">
+<mapper namespace="org.laokou.iot.product.gatewayimpl.database.ProductModelMapper">
 
 	<select id="selectObjectPage"
-			resultType="org.laokou.iot.product.model.gatewayimpl.database.dataobject.ProductModelDO">
+			resultType="org.laokou.iot.product.gatewayimpl.database.dataobject.ProductModelDO">
 		SELECT id,
                  product_id,
                  model_id,
@@ -54,6 +54,30 @@
 		select version
 		from iot_product_model
 		where id = #{id}
+	</select>
+
+	<select id="selectModelIdsByProductId" resultType="java.lang.Long">
+		SELECT model_id
+		from iot_product_model
+		where product_id = #{productId}
+		and del_flag = 0
+	</select>
+
+	<select id="selectThingModelsByProductId"
+			resultType="org.laokou.iot.thing.model.gatewayimpl.database.dataobject.ThingModelDO">
+		SELECT tm.id,
+		       tm."name",
+		       tm.code,
+		       tm.data_type,
+		       tm.spec,
+		       tm.remark
+		from iot_product_model pm
+		inner join iot_thing_model tm on pm.model_id = tm.id
+		where pm.product_id = #{productId}
+		  and pm.del_flag = 0
+      and tm.del_flag = 0
+		order by tm.sort asc
+		order by tm.id desc
 	</select>
 
 </mapper>

@@ -47,6 +47,8 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 /**
  *
  * 物模型管理控制器.
@@ -107,6 +109,13 @@ public class ThingModelsController {
 	@Operation(summary = "分页查询物模型列表", description = "分页查询物模型列表")
 	public Result<Page<ThingModelCO>> pageThingModel(@Validated @RequestBody ThingModelPageQry qry) {
 		return thingModelsServiceI.pageThingModel(qry);
+	}
+
+	@TraceLog
+	@PostMapping("/v1/thing-models/list")
+	@Operation(summary = "查询物模型列表", description = "查询物模型列表")
+	public Result<List<ThingModelCO>> listThingModel() {
+		return thingModelsServiceI.listThingModel();
 	}
 
 	@TraceLog

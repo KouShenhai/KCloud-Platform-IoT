@@ -22,8 +22,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.laokou.common.i18n.common.constant.DateConstants;
 import org.laokou.common.i18n.dto.ClientObject;
+import org.laokou.iot.thing.model.dto.clientobject.ThingModelCO;
 
 import java.time.Instant;
+import java.util.List;
 
 /**
  *
@@ -44,20 +46,17 @@ public class ProductCO extends ClientObject {
 	@Schema(name = "产品类别", description = "产品类别")
 	private Long categoryId;
 
-	@Schema(name = "设备类型 1直连设备 2网关设备 3监控设备", description = "设备类型 1直连设备 2网关设备 3监控设备")
-	private Integer deviceType;
-
 	@Schema(name = "产品图片URL", description = "产品图片URL")
 	private String imgUrl;
 
-	@Schema(name = "通讯协议ID", description = "通讯协议ID")
-	private Long cpId;
-
-	@Schema(name = "传输协议ID", description = "传输协议ID")
-	private Long tpId;
-
 	@Schema(name = "备注", description = "备注")
 	private String remark;
+
+	@Schema(name = "物模型IDS", description = "物模型IDS")
+	private List<Long> modelIds;
+
+	@Schema(name = "物模型列表", description = "物模型列表")
+	private List<ThingModelCO> thingModels;
 
 	@Schema(name = "创建时间", description = "创建时间")
 	@JsonFormat(pattern = DateConstants.YYYY_B_MM_B_DD_HH_R_MM_R_SS, timezone = DateConstants.DEFAULT_TIMEZONE)

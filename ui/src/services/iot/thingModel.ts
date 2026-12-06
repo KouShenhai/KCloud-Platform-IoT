@@ -127,3 +127,18 @@ export async function pageThingModel(
 		...(options || {}),
 	});
 }
+
+/** 查询物模型列表 查询物模型列表 POST /api/v1/thing-models/list */
+export async function listThingModel(
+	body: API.ThingModelListQry = {},
+	options?: { [key: string]: any },
+) {
+	return request<API.Result>('/api-proxy/iot/api/v1/thing-models/list', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		data: body,
+		...(options || {}),
+	});
+}

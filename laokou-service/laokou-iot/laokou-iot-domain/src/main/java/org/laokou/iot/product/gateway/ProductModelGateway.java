@@ -15,21 +15,31 @@
  *
  */
 
-package org.laokou.iot.product.model.gatewayimpl.database;
+package org.laokou.iot.product.gateway;
 
-import org.apache.ibatis.annotations.Mapper;
-import org.laokou.common.mybatisplus.mapper.CrudMapper;
-import org.laokou.iot.product.model.gatewayimpl.database.dataobject.ProductModelDO;
-import org.springframework.stereotype.Repository;
+import org.laokou.iot.product.model.ProductA;
 
 /**
  *
- * 产品模型数据库映射.
+ * 产品模型网关【防腐】.
  *
  * @author laokou
  */
-@Mapper
-@Repository
-public interface ProductModelMapper extends CrudMapper<Long, Integer, ProductModelDO> {
+public interface ProductModelGateway {
+
+	/**
+	 * 新增产品模型.
+	 */
+	void createProductModel(ProductA productA);
+
+	/**
+	 * 修改产品模型.
+	 */
+	void updateProductModel(ProductA productA);
+
+	/**
+	 * 删除产品模型.
+	 */
+	void deleteProductModel(Long[] ids);
 
 }

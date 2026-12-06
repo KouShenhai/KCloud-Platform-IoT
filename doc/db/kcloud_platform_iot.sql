@@ -28,7 +28,6 @@ CREATE TABLE "public"."iot_device" (
 "dept_id" int8 NOT NULL DEFAULT 1,
 "sn" varchar(64)  NOT NULL,
 "name" varchar(50)  NOT NULL,
-"state" int2 NOT NULL DEFAULT 1,
 "longitude" float8,
 "latitude" float8,
 "img_url" varchar(400),
@@ -48,7 +47,6 @@ COMMENT ON COLUMN "public"."iot_device"."version" IS '版本号';
 COMMENT ON COLUMN "public"."iot_device"."tenant_id" IS '租户ID';
 COMMENT ON COLUMN "public"."iot_device"."dept_id" IS '部门ID';
 COMMENT ON COLUMN "public"."iot_device"."name" IS '设备名称';
-COMMENT ON COLUMN "public"."iot_device"."state" IS '设备状态 0在线 1离线';
 COMMENT ON COLUMN "public"."iot_device"."longitude" IS '设备经度';
 COMMENT ON COLUMN "public"."iot_device"."latitude" IS '设备纬度';
 COMMENT ON COLUMN "public"."iot_device"."img_url" IS '设备图片URL';
@@ -252,10 +250,7 @@ CREATE TABLE "public"."iot_product" (
 "dept_id" int8 NOT NULL DEFAULT 1,
 "name" varchar(50)  NOT NULL,
 "category_id" int8 NOT NULL,
-"device_type" int2 NOT NULL,
-"img_url" varchar(400) ,
-"cp_id" int8 NOT NULL,
-"tp_id" int8 NOT NULL,
+"img_url" varchar(400),
 "remark" varchar(400)
 )
 ;
@@ -270,13 +265,12 @@ COMMENT ON COLUMN "public"."iot_product"."tenant_id" IS '租户ID';
 COMMENT ON COLUMN "public"."iot_product"."dept_id" IS '部门ID';
 COMMENT ON COLUMN "public"."iot_product"."name" IS '产品名称';
 COMMENT ON COLUMN "public"."iot_product"."category_id" IS '产品类别';
-COMMENT ON COLUMN "public"."iot_product"."device_type" IS '设备类型 1直连设备 2网关设备 3监控设备';
 COMMENT ON COLUMN "public"."iot_product"."img_url" IS '产品图片URL';
-COMMENT ON COLUMN "public"."iot_product"."cp_id" IS '通信协议ID';
-COMMENT ON COLUMN "public"."iot_product"."tp_id" IS '传输协议ID';
 COMMENT ON COLUMN "public"."iot_product"."remark" IS '备注';
 COMMENT ON TABLE "public"."iot_product" IS '产品';
 ALTER TABLE "public"."iot_product" ADD CONSTRAINT "iot_product_pkey" PRIMARY KEY ("id");
+
+INSERT INTO "public"."iot_product" VALUES (1, 1, 1, '2026-12-06 14:06:27.150626', '2026-12-06 14:07:33.348671', 0, 1, 1, 1, '数控机床', 4, NULL, '数控机床');
 
 DROP TABLE IF EXISTS "public"."iot_product_category";
 CREATE TABLE "public"."iot_product_category" (
@@ -345,6 +339,52 @@ COMMENT ON COLUMN "public"."iot_product_model"."product_id" IS '产品ID';
 COMMENT ON COLUMN "public"."iot_product_model"."model_id" IS '模型ID';
 COMMENT ON TABLE "public"."iot_product_model" IS '产品模型';
 ALTER TABLE "public"."iot_product_model" ADD CONSTRAINT "iot_product_model_pkey" PRIMARY KEY ("id");
+
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443138, 1, 1, '2026-12-06 14:07:33.369673', '2026-12-06 14:07:33.369673', 0, 0, 1, 1, 1, 10);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443139, 1, 1, '2026-12-06 14:07:33.371811', '2026-12-06 14:07:33.371811', 0, 0, 1, 1, 1, 12);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443140, 1, 1, '2026-12-06 14:07:33.371811', '2026-12-06 14:07:33.371811', 0, 0, 1, 1, 1, 13);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443141, 1, 1, '2026-12-06 14:07:33.372671', '2026-12-06 14:07:33.372671', 0, 0, 1, 1, 1, 14);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443142, 1, 1, '2026-12-06 14:07:33.372671', '2026-12-06 14:07:33.372671', 0, 0, 1, 1, 1, 15);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443143, 1, 1, '2026-12-06 14:07:33.373674', '2026-12-06 14:07:33.373674', 0, 0, 1, 1, 1, 16);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443144, 1, 1, '2026-12-06 14:07:33.373988', '2026-12-06 14:07:33.373988', 0, 0, 1, 1, 1, 17);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443145, 1, 1, '2026-12-06 14:07:33.373988', '2026-12-06 14:07:33.373988', 0, 0, 1, 1, 1, 18);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443146, 1, 1, '2026-12-06 14:07:33.373988', '2026-12-06 14:07:33.373988', 0, 0, 1, 1, 1, 19);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443147, 1, 1, '2026-12-06 14:07:33.373988', '2026-12-06 14:07:33.373988', 0, 0, 1, 1, 1, 20);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443148, 1, 1, '2026-12-06 14:07:33.373988', '2026-12-06 14:07:33.373988', 0, 0, 1, 1, 1, 21);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443149, 1, 1, '2026-12-06 14:07:33.373988', '2026-12-06 14:07:33.373988', 0, 0, 1, 1, 1, 3);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443150, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 2);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443151, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 1);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443152, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 6);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443153, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 4);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443154, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 5);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443155, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 7);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443156, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 9);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443157, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 8);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443158, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 22);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443159, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 23);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443160, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 24);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443161, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 25);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443162, 1, 1, '2026-12-06 14:07:33.374671', '2026-12-06 14:07:33.374671', 0, 0, 1, 1, 1, 26);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443163, 1, 1, '2026-12-06 14:07:33.376086', '2026-12-06 14:07:33.376161', 0, 0, 1, 1, 1, 28);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443164, 1, 1, '2026-12-06 14:07:33.376161', '2026-12-06 14:07:33.376161', 0, 0, 1, 1, 1, 29);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443165, 1, 1, '2026-12-06 14:07:33.376161', '2026-12-06 14:07:33.376161', 0, 0, 1, 1, 1, 30);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443166, 1, 1, '2026-12-06 14:07:33.376161', '2026-12-06 14:07:33.376161', 0, 0, 1, 1, 1, 31);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443167, 1, 1, '2026-12-06 14:07:33.376161', '2026-12-06 14:07:33.376161', 0, 0, 1, 1, 1, 32);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443168, 1, 1, '2026-12-06 14:07:33.376671', '2026-12-06 14:07:33.376671', 0, 0, 1, 1, 1, 33);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443169, 1, 1, '2026-12-06 14:07:33.376671', '2026-12-06 14:07:33.376671', 0, 0, 1, 1, 1, 34);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443170, 1, 1, '2026-12-06 14:07:33.376671', '2026-12-06 14:07:33.376671', 0, 0, 1, 1, 1, 35);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443171, 1, 1, '2026-12-06 14:07:33.37722', '2026-12-06 14:07:33.37722', 0, 0, 1, 1, 1, 36);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443172, 1, 1, '2026-12-06 14:07:33.377433', '2026-12-06 14:07:33.377433', 0, 0, 1, 1, 1, 37);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443173, 1, 1, '2026-12-06 14:07:33.377433', '2026-12-06 14:07:33.377433', 0, 0, 1, 1, 1, 38);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443174, 1, 1, '2026-12-06 14:07:33.377433', '2026-12-06 14:07:33.377433', 0, 0, 1, 1, 1, 39);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443175, 1, 1, '2026-12-06 14:07:33.377952', '2026-12-06 14:07:33.377952', 0, 0, 1, 1, 1, 40);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443176, 1, 1, '2026-12-06 14:07:33.377952', '2026-12-06 14:07:33.377952', 0, 0, 1, 1, 1, 41);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443177, 1, 1, '2026-12-06 14:07:33.377952', '2026-12-06 14:07:33.377952', 0, 0, 1, 1, 1, 42);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443178, 1, 1, '2026-12-06 14:07:33.377952', '2026-12-06 14:07:33.377952', 0, 0, 1, 1, 1, 27);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443179, 1, 1, '2026-12-06 14:07:33.377952', '2026-12-06 14:07:33.377952', 0, 0, 1, 1, 1, 44);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443180, 1, 1, '2026-12-06 14:07:33.378568', '2026-12-06 14:07:33.378568', 0, 0, 1, 1, 1, 45);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443181, 1, 1, '2026-12-06 14:07:33.378568', '2026-12-06 14:07:33.378568', 0, 0, 1, 1, 1, 46);
+INSERT INTO "public"."iot_product_model" VALUES (149352902228443182, 1, 1, '2026-12-06 14:07:33.378568', '2026-12-06 14:07:33.378568', 0, 0, 1, 1, 1, 47);
 
 -- ----------------------------
 -- -------------数据源------------

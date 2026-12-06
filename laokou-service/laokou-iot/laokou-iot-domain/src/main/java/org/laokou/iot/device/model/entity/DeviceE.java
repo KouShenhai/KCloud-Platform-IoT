@@ -27,6 +27,7 @@ import org.laokou.common.i18n.annotation.Entity;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 /**
  *
@@ -61,19 +62,14 @@ public class DeviceE implements Serializable {
 	private String name;
 
 	/**
-	 * 设备状态 0在线 1离线.
-	 */
-	private Integer status;
-
-	/**
 	 * 设备经度.
 	 */
-	private Double longitude;
+	private BigDecimal longitude;
 
 	/**
 	 * 设备纬度.
 	 */
-	private Double latitude;
+	private BigDecimal latitude;
 
 	/**
 	 * 设备图片URL.

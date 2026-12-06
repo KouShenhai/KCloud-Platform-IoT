@@ -33,7 +33,6 @@ type TableColumns = {
 	id: number;
 	sn: string | undefined;
 	name: string | undefined;
-	status: number | undefined;
 	productId: number | undefined;
 	gatewayId: number | undefined;
 	longitude: number | undefined;
@@ -120,7 +119,6 @@ export default () => {
 			pageIndex: params?.pageSize * (params?.current - 1),
 			sn: trim(params?.sn),
 			name: trim(params?.name),
-			status: params?.status,
 			productId: params?.productId,
 			gatewayId: params?.gatewayId,
 			params: {
@@ -192,35 +190,6 @@ export default () => {
 			},
 		},
 		{
-			title: t('iot.device.status'),
-			key: 'status',
-			dataIndex: 'status',
-			valueType: 'select',
-			ellipsis: true,
-			fieldProps: {
-				placeholder: t('iot.device.placeholder.status'),
-				options: [
-					{
-						value: 0,
-						label: t('iot.device.status.online'),
-					},
-					{
-						value: 1,
-						label: t('iot.device.status.offline'),
-					},
-				],
-			},
-			render: (_, record) => (
-				<Tag color={record?.status === 0 ? 'green' : 'red'}>
-					{t(
-						record?.status === 0
-							? 'iot.device.status.online'
-							: 'iot.device.status.offline',
-					)}
-				</Tag>
-			),
-		},
-		{
 			title: t('iot.device.productId'),
 			key: 'productId',
 			dataIndex: 'productId',
@@ -258,7 +227,7 @@ export default () => {
 			title: t('iot.device.address'),
 			dataIndex: 'address',
 			valueType: 'text',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 		},
 		{
@@ -266,7 +235,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},
@@ -461,7 +430,6 @@ export default () => {
 									id: undefined,
 									sn: '',
 									name: '',
-									status: 1,
 									productId: undefined,
 									gatewayId: undefined,
 									longitude: undefined,

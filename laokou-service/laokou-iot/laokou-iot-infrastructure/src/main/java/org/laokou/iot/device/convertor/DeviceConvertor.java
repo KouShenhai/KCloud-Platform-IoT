@@ -55,7 +55,6 @@ public final class DeviceConvertor {
 		deviceDO.setId(deviceA.getId());
 		deviceDO.setSn(deviceE.getSn());
 		deviceDO.setName(deviceE.getName());
-		deviceDO.setStatus(deviceE.getStatus());
 		deviceDO.setLongitude(deviceE.getLongitude());
 		deviceDO.setLatitude(deviceE.getLatitude());
 		deviceDO.setImgUrl(deviceE.getImgUrl());
@@ -78,7 +77,6 @@ public final class DeviceConvertor {
 		deviceCO.setId(deviceDO.getId());
 		deviceCO.setSn(deviceDO.getSn());
 		deviceCO.setName(deviceDO.getName());
-		deviceCO.setStatus(deviceDO.getStatus());
 		deviceCO.setLongitude(deviceDO.getLongitude());
 		deviceCO.setLatitude(deviceDO.getLatitude());
 		deviceCO.setImgUrl(deviceDO.getImgUrl());
@@ -96,7 +94,6 @@ public final class DeviceConvertor {
 			.id(deviceCO.getId())
 			.sn(deviceCO.getSn())
 			.name(deviceCO.getName())
-			.status(deviceCO.getStatus())
 			.longitude(deviceCO.getLongitude())
 			.latitude(deviceCO.getLatitude())
 			.imgUrl(deviceCO.getImgUrl())
@@ -107,13 +104,11 @@ public final class DeviceConvertor {
 			.build();
 	}
 
-	@SuppressWarnings("unchecked")
 	public static DevicePropertiesCO toClientObject(DeviceDO deviceDO, Object obj1, Object obj2) {
 		DevicePropertiesCO devicePropertiesCO = new DevicePropertiesCO();
 		devicePropertiesCO.setId(deviceDO.getId());
 		devicePropertiesCO.setSn(deviceDO.getSn());
 		devicePropertiesCO.setName(deviceDO.getName());
-		devicePropertiesCO.setStatus(deviceDO.getStatus());
 		devicePropertiesCO.setGatewayId(deviceDO.getGatewayId());
 		if (obj1 instanceof String str) {
 			devicePropertiesCO.setTimestamp(Long.parseLong(str));
@@ -163,7 +158,6 @@ public final class DeviceConvertor {
 		return list.stream().map(DeviceConvertor::toHistoryClientObject).toList();
 	}
 
-	@SuppressWarnings("unchecked")
 	public static DevicePropertyHistoryCO toHistoryClientObject(DevicePropertyDO devicePropertyDO) {
 		DevicePropertyHistoryCO co = new DevicePropertyHistoryCO();
 		co.setId(devicePropertyDO.getId());

@@ -17,11 +17,12 @@
 
 package org.laokou.iot.device.gatewayimpl.database.dataobject;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import org.laokou.common.mybatisplus.mapper.BaseDO;
 import org.laokou.common.tenant.constant.DSConstants;
+
+import java.math.BigDecimal;
 
 /**
  *
@@ -44,20 +45,14 @@ public class DeviceDO extends BaseDO {
 	private String name;
 
 	/**
-	 * 设备状态 0在线 1离线.
-	 */
-	@TableField("state")
-	private Integer status;
-
-	/**
 	 * 设备经度.
 	 */
-	private Double longitude;
+	private BigDecimal longitude;
 
 	/**
 	 * 设备纬度.
 	 */
-	private Double latitude;
+	private BigDecimal latitude;
 
 	/**
 	 * 设备图片URL.
