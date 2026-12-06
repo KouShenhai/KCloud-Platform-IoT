@@ -69,6 +69,7 @@
 		       tm."name",
 		       tm.code,
 		       tm.data_type,
+		       tm.spec,
 		       tm.remark
 		from iot_product_model pm
 		inner join iot_thing_model tm on pm.model_id = tm.id

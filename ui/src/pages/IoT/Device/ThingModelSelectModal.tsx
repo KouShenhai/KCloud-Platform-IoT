@@ -1,3 +1,4 @@
+import { listDictItem } from '@/services/admin/dictItem';
 import { pageThingModel } from '@/services/iot/thingModel';
 import { trim } from '@/utils/format';
 import { useIntl } from '@@/exports';
@@ -15,6 +16,7 @@ export type BoundThingModelItem = {
 	code?: string;
 	name?: string;
 	dataType?: string;
+	spec?: string;
 	remark?: string;
 	locked?: boolean;
 };
@@ -24,7 +26,13 @@ type ThingModelRecord = {
 	code?: string;
 	name?: string;
 	dataType?: string;
+	spec?: string;
 	remark?: string;
+};
+
+type DictOption = {
+	label: string;
+	value: string;
 };
 
 interface ThingModelSelectModalProps {
@@ -33,6 +41,21 @@ interface ThingModelSelectModalProps {
 	onConfirm: (selectedItems: BoundThingModelItem[]) => void;
 	boundIds: Set<string>;
 }
+
+const parseSpec = (spec?: string): Record<string, any> => {
+	if (typeof spec !== 'string' || !spec.trim()) {
+		return {};
+	}
+	try {
+		const parsed = JSON.parse(spec);
+		return parsed && typeof parsed === 'object' ? parsed : {};
+	} catch {
+		return {};
+	}
+};
+
+const hasSpecValue = (val: unknown) =>
+	val !== undefined && val !== null && val !== '';
 
 export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 	open,
@@ -47,18 +70,131 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 	const [selectedMap, setSelectedMap] = useState<
 		Map<string, BoundThingModelItem>
 	>(new Map());
+	const [dataUnitOptions, setDataUnitOptions] = useState<DictOption[]>([]);
+	const dictLoadedRef = useRef(false);
 
 	useEffect(() => {
-		if (open) {
-			setSelectedMap(new Map());
-			actionRef.current?.reloadAndRest?.();
+		if (!open) {
+			return;
+		}
+		setSelectedMap(new Map());
+		actionRef.current?.reloadAndRest?.();
+		if (!dictLoadedRef.current) {
+			dictLoadedRef.current = true;
+			listDictItem({ dictCode: 'thing_model_data_unit' })
+				.then((res) => {
+					setDataUnitOptions(
+						(res?.data || []).map((item: any) => ({
+							label: item.name,
+							value: item.code,
+						})),
+					);
+				})
+				.catch(console.log);
 		}
 	}, [open]);
+
+	const dataUnitMap = useMemo(() => {
+		const map = new Map<string, string>();
+		dataUnitOptions.forEach((opt) => {
+			map.set(opt.value, opt.label);
+		});
+		return map;
+	}, [dataUnitOptions]);
 
 	const selectedRowKeys = useMemo(
 		() => Array.from(selectedMap.values()).map((item) => item.id),
 		[selectedMap],
 	);
+
+	const renderSpec = (record: ThingModelRecord) => {
+		const data = parseSpec(record?.spec);
+		const lines: React.ReactNode[] = [];
+
+		if (record?.dataType === 'enum') {
+			if (hasSpecValue(data?.length)) {
+				lines.push(
+					<div key="length" style={{ fontSize: 12 }}>
+						{t('iot.thingModel.length')}：
+						<span style={{ color: '#fd5251' }}>{data.length}</span>
+					</div>,
+				);
+			}
+			if (Array.isArray(data?.list)) {
+				data.list.forEach((item: any, index: number) => {
+					lines.push(
+						<div key={item?.code ?? index} style={{ fontSize: 12 }}>
+							{item?.desc}：
+							<span style={{ color: '#fd5251' }}>{item?.code}</span>
+						</div>,
+					);
+				});
+			}
+		} else if (record?.dataType === 'int' || record?.dataType === 'long') {
+			if (hasSpecValue(data?.min)) {
+				lines.push(
+					<div key="min" style={{ fontSize: 12 }}>
+						{t('iot.thingModel.min')}：
+						<span style={{ color: '#fd5251' }}>{data.min}</span>
+					</div>,
+				);
+			}
+			if (hasSpecValue(data?.max)) {
+				lines.push(
+					<div key="max" style={{ fontSize: 12 }}>
+						{t('iot.thingModel.max')}：
+						<span style={{ color: '#fd5251' }}>{data.max}</span>
+					</div>,
+				);
+			}
+			if (hasSpecValue(data?.step)) {
+				lines.push(
+					<div key="step" style={{ fontSize: 12 }}>
+						{t('iot.thingModel.step')}：
+						<span style={{ color: '#fd5251' }}>{data.step}</span>
+					</div>,
+				);
+			}
+			if (hasSpecValue(data?.unit)) {
+				lines.push(
+					<div key="unit" style={{ fontSize: 12 }}>
+						{t('iot.thingModel.unit')}：
+						<span style={{ color: '#fd5251' }}>
+							{dataUnitMap.get(String(data.unit)) || data.unit}
+						</span>
+					</div>,
+				);
+			}
+		} else if (record?.dataType === 'boolean') {
+			if (hasSpecValue(data?.falseText)) {
+				lines.push(
+					<div key="falseText" style={{ fontSize: 12 }}>
+						{t('iot.thingModel.falseText')}：
+						<span style={{ color: '#fd5251' }}>{data.falseText}</span>
+					</div>,
+				);
+			}
+			if (hasSpecValue(data?.trueText)) {
+				lines.push(
+					<div key="trueText" style={{ fontSize: 12 }}>
+						{t('iot.thingModel.trueText')}：
+						<span style={{ color: '#fd5251' }}>{data.trueText}</span>
+					</div>,
+				);
+			}
+		} else if (record?.dataType === 'text') {
+			if (hasSpecValue(data?.length)) {
+				lines.push(
+					<div key="length" style={{ fontSize: 12 }}>
+						{t('iot.thingModel.length')}：
+						<span style={{ color: '#fd5251' }}>{data.length}</span>
+					</div>,
+				);
+			}
+		}
+
+		return lines.length > 0 ? <>{lines}</> : '-';
+	};
 
 	const columns: ProColumns<ThingModelRecord>[] = [
 		{
@@ -84,8 +220,16 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 			dataIndex: 'dataType',
 			valueType: 'text',
 			search: false,
-			width: 110,
+			width: 100,
 			ellipsis: true,
+		},
+		{
+			title: t('iot.thingModel.spec'),
+			dataIndex: 'spec',
+			valueType: 'text',
+			search: false,
+			width: 180,
+			render: (_, record) => renderSpec(record),
 		},
 		{
 			title: t('iot.thingModel.remark'),
@@ -114,7 +258,7 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 		<Modal
 			open={open}
 			title={t('iot.product.thingModel.selectTitle')}
-			width={860}
+			width={980}
 			destroyOnHidden
 			maskClosable={false}
 			onCancel={onCancel}
@@ -168,6 +312,7 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 									code: record.code,
 									name: record.name,
 									dataType: record.dataType,
+									spec: record.spec,
 									remark: record.remark,
 									locked: false,
 								});
@@ -191,6 +336,7 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 										code: record.code,
 										name: record.name,
 										dataType: record.dataType,
+										spec: record.spec,
 										remark: record.remark,
 										locked: false,
 									});
