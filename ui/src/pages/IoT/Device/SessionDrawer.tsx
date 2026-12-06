@@ -81,7 +81,9 @@ export const SessionDrawer: React.FC<ConnectionDrawerProps> = ({
 			drawerProps={{
 				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			initialValues={toFormValues(dataSource)}
 			onOpenChange={setModalVisit}

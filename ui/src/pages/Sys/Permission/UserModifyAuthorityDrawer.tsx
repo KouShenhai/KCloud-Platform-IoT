@@ -44,7 +44,9 @@ export const UserModifyAuthorityDrawer: React.FC<UserAuthorityProps> = ({
 			drawerProps={{
 				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			initialValues={dataSource}
 			onOpenChange={setModalModifyAuthorityVisit}

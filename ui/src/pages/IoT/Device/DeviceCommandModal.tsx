@@ -128,8 +128,9 @@ export const DeviceCommandModal: React.FC<DeviceCommandModalProps> = ({
 			width={680}
 			modalProps={{
 				destroyOnHidden: true,
-				maskClosable: false,
-				onCancel: onClose,
+				mask: {
+					closable: false,
+				}
 			}}
 			initialValues={{
 				gatewayId: device.gatewayId ?? undefined,

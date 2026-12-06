@@ -53,7 +53,9 @@ export const GatewayDrawer: React.FC<GatewayDrawerProps> = ({
 			drawerProps={{
 				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			initialValues={dataSource}
 			onOpenChange={setModalVisit}

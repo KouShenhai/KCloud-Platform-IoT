@@ -78,7 +78,9 @@ export const UserDrawer: React.FC<UserDrawerProps> = ({
 			drawerProps={{
 				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			initialValues={dataSource}
 			onOpenChange={setModalVisit}

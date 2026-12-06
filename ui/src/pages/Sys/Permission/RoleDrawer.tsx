@@ -59,7 +59,9 @@ export const RoleDrawer: React.FC<RoleDrawerProps> = ({
 			drawerProps={{
 				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			initialValues={dataSource}
 			onOpenChange={setModalVisit}

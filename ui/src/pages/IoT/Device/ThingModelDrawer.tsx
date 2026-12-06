@@ -123,7 +123,9 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 			drawerProps={{
 				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			initialValues={initialValues}
 			onOpenChange={setModalVisit}

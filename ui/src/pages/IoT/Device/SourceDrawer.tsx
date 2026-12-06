@@ -48,7 +48,9 @@ export const SourceDrawer = (props: SourceDrawerProps) => {
 			drawerProps={{
 				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			onFinish={async (values) => {
 				setLoading(true);

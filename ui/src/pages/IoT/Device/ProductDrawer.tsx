@@ -303,7 +303,9 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 				drawerProps={{
 					destroyOnHidden: true,
 					closable: false,
-					maskClosable: false,
+					mask: {
+					closable: false,
+				}
 				}}
 				initialValues={initialValues}
 				onOpenChange={setModalVisit}

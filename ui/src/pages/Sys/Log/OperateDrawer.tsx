@@ -50,7 +50,9 @@ export const OperateLogDrawer: React.FC<OperateLogDrawerProps> = ({
 			drawerProps={{
 				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			width={1200}
 			initialValues={dataSource}

@@ -52,7 +52,9 @@ export const RoleModifyAuthorityDrawer: React.FC<RoleAuthorityProps> = ({
 			drawerProps={{
 				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			initialValues={dataSource}
 			onOpenChange={setModalModifyAuthorityVisit}
