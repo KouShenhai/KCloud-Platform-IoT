@@ -43,13 +43,7 @@ public class SaveProductParamValidator implements ProductParamValidator {
 				org.laokou.iot.product.service.validator.ProductParamValidator.validateName(productA, productMapper),
 				// 校验产品类别
 				org.laokou.iot.product.service.validator.ProductParamValidator.validateCategoryId(productA,
-						productCategoryMapper),
-				// 校验设备类型
-				org.laokou.iot.product.service.validator.ProductParamValidator.validateDeviceType(productA),
-				// 校验通讯协议ID
-				org.laokou.iot.product.service.validator.ProductParamValidator.validateCpId(productA),
-				// 校验传输协议ID
-				org.laokou.iot.product.service.validator.ProductParamValidator.validateTpId(productA));
+						productCategoryMapper));
 	}
 
 }

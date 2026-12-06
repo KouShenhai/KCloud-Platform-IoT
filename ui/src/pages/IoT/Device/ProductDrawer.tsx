@@ -19,7 +19,6 @@ interface ProductDrawerProps {
 	readOnly: boolean;
 	dataSource: TableColumns;
 	categoryTree: any[];
-	deviceTypeOptions: { label: string; value: number }[];
 	onComponent: () => void;
 	requestId: string;
 	setRequestId: (requestId: string) => void;
@@ -29,10 +28,7 @@ type TableColumns = {
 	id: number;
 	name: string | undefined;
 	categoryId: number | undefined;
-	deviceType: number | undefined;
 	imgUrl: string | undefined;
-	cpId: number | undefined;
-	tpId: number | undefined;
 	remark: string | undefined;
 	createTime: string | undefined;
 };
@@ -44,7 +40,6 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 	readOnly,
 	dataSource,
 	categoryTree,
-	deviceTypeOptions,
 	onComponent,
 	requestId,
 	setRequestId,
@@ -148,62 +143,6 @@ export const ProductDrawer: React.FC<ProductDrawerProps> = ({
 						children: 'children',
 					},
 				}}
-			/>
-
-			<ProFormSelect
-				disabled={loading}
-				name="deviceType"
-				label={t('iot.product.deviceType')}
-				readonly={readOnly}
-				placeholder={t('iot.product.placeholder.deviceType')}
-				rules={[
-					{
-						required: true,
-						message: t('iot.product.required.deviceType'),
-					},
-				]}
-				options={deviceTypeOptions}
-			/>
-
-			<ProFormDigit
-				disabled={loading}
-				readonly={readOnly}
-				name="cpId"
-				label={t('iot.product.cpId')}
-				placeholder={t('iot.product.placeholder.cpId')}
-				min={1}
-				fieldProps={{ precision: 0 }}
-				rules={[
-					{
-						required: true,
-						message: t('iot.product.required.cpId'),
-					},
-				]}
-			/>
-
-			<ProFormDigit
-				disabled={loading}
-				readonly={readOnly}
-				name="tpId"
-				label={t('iot.product.tpId')}
-				placeholder={t('iot.product.placeholder.tpId')}
-				min={1}
-				fieldProps={{ precision: 0 }}
-				rules={[
-					{
-						required: true,
-						message: t('iot.product.required.tpId'),
-					},
-				]}
-			/>
-
-			<ProFormText
-				disabled={loading}
-				readonly={readOnly}
-				name="imgUrl"
-				label={t('iot.product.imgUrl')}
-				placeholder={t('iot.product.placeholder.imgUrl')}
-				fieldProps={{ maxLength: 400 }}
 			/>
 
 			<ProFormTextArea

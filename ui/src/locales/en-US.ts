@@ -220,10 +220,7 @@ export default {
 	// iot/product
 	'iot.product.name': 'Product Name',
 	'iot.product.categoryId': 'Product Category',
-	'iot.product.deviceType': 'Device Type',
 	'iot.product.imgUrl': 'Product Image URL',
-	'iot.product.cpId': 'Communication Protocol ID',
-	'iot.product.tpId': 'Transport Protocol ID',
 	'iot.product.remark': 'Product Remark',
 	'iot.product.insert': 'Insert Product',
 	'iot.product.view': 'View Product',
@@ -233,16 +230,10 @@ export default {
 	'iot.product.deviceType.monitor': 'Monitor Device',
 	'iot.product.placeholder.name': 'Please enter product name',
 	'iot.product.placeholder.categoryId': 'Please select product category',
-	'iot.product.placeholder.deviceType': 'Please select device type',
 	'iot.product.placeholder.imgUrl': 'Please enter product image URL',
-	'iot.product.placeholder.cpId': 'Please enter communication protocol ID',
-	'iot.product.placeholder.tpId': 'Please enter transport protocol ID',
 	'iot.product.placeholder.remark': 'Please enter product remark',
 	'iot.product.required.name': 'Please enter product name',
 	'iot.product.required.categoryId': 'Please select product category',
-	'iot.product.required.deviceType': 'Please select device type',
-	'iot.product.required.cpId': 'Please enter communication protocol ID',
-	'iot.product.required.tpId': 'Please enter transport protocol ID',
 
 	// iot/session
 	'iot.session.id': 'Session ID',

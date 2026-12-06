@@ -42,10 +42,7 @@ public final class ProductConvertor {
 		productDO.setId(productA.getId());
 		productDO.setName(productE.getName());
 		productDO.setCategoryId(productE.getCategoryId());
-		productDO.setDeviceType(productE.getDeviceType());
 		productDO.setImgUrl(productE.getImgUrl());
-		productDO.setCpId(productE.getCpId());
-		productDO.setTpId(productE.getTpId());
 		productDO.setRemark(productE.getRemark());
 		return productDO;
 	}
@@ -59,10 +56,7 @@ public final class ProductConvertor {
 		productCO.setId(productDO.getId());
 		productCO.setName(productDO.getName());
 		productCO.setCategoryId(productDO.getCategoryId());
-		productCO.setDeviceType(productDO.getDeviceType());
 		productCO.setImgUrl(productDO.getImgUrl());
-		productCO.setCpId(productDO.getCpId());
-		productCO.setTpId(productDO.getTpId());
 		productCO.setRemark(productDO.getRemark());
 		productCO.setCreateTime(productDO.getCreateTime());
 		return productCO;
@@ -74,10 +68,7 @@ public final class ProductConvertor {
 			.id(productCO.getId())
 			.name(productCO.getName())
 			.categoryId(productCO.getCategoryId())
-			.deviceType(productCO.getDeviceType())
 			.imgUrl(productCO.getImgUrl())
-			.cpId(productCO.getCpId())
-			.tpId(productCO.getTpId())
 			.remark(productCO.getRemark())
 			.build();
 	}

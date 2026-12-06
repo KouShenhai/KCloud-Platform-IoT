@@ -43,24 +43,9 @@ public class ProductDO extends BaseDO {
 	private Long categoryId;
 
 	/**
-	 * 设备类型 1直连设备 2网关设备 3监控设备.
-	 */
-	private Integer deviceType;
-
-	/**
 	 * 产品图片URL.
 	 */
 	private String imgUrl;
-
-	/**
-	 * 通讯协议ID.
-	 */
-	private Long cpId;
-
-	/**
-	 * 传输协议ID.
-	 */
-	private Long tpId;
 
 	/**
 	 * 备注.

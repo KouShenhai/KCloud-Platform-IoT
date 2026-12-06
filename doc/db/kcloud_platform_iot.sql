@@ -252,10 +252,7 @@ CREATE TABLE "public"."iot_product" (
 "dept_id" int8 NOT NULL DEFAULT 1,
 "name" varchar(50)  NOT NULL,
 "category_id" int8 NOT NULL,
-"device_type" int2 NOT NULL,
-"img_url" varchar(400) ,
-"cp_id" int8 NOT NULL,
-"tp_id" int8 NOT NULL,
+"img_url" varchar(400),
 "remark" varchar(400)
 )
 ;
@@ -270,10 +267,7 @@ COMMENT ON COLUMN "public"."iot_product"."tenant_id" IS '租户ID';
 COMMENT ON COLUMN "public"."iot_product"."dept_id" IS '部门ID';
 COMMENT ON COLUMN "public"."iot_product"."name" IS '产品名称';
 COMMENT ON COLUMN "public"."iot_product"."category_id" IS '产品类别';
-COMMENT ON COLUMN "public"."iot_product"."device_type" IS '设备类型 1直连设备 2网关设备 3监控设备';
 COMMENT ON COLUMN "public"."iot_product"."img_url" IS '产品图片URL';
-COMMENT ON COLUMN "public"."iot_product"."cp_id" IS '通信协议ID';
-COMMENT ON COLUMN "public"."iot_product"."tp_id" IS '传输协议ID';
 COMMENT ON COLUMN "public"."iot_product"."remark" IS '备注';
 COMMENT ON TABLE "public"."iot_product" IS '产品';
 ALTER TABLE "public"."iot_product" ADD CONSTRAINT "iot_product_pkey" PRIMARY KEY ("id");

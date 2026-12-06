@@ -27,10 +27,7 @@ import org.laokou.iot.product.gatewayimpl.database.ProductMapper;
 import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductDO;
 import org.laokou.iot.product.model.ProductA;
 import org.laokou.iot.product.model.entity.ProductE;
-import org.laokou.iot.product.model.enums.DeviceType;
 import org.springframework.util.StringUtils;
-
-import java.util.Arrays;
 
 /**
  * @author laokou
@@ -79,39 +76,6 @@ final class ProductParamValidator {
 		if (productCategoryMapper
 			.selectCount(Wrappers.lambdaQuery(ProductCategoryDO.class).eq(ProductCategoryDO::getId, categoryId)) == 0) {
 			return ParamValidator.invalidate("产品类别不存在");
-		}
-		return ParamValidator.validate();
-	}
-
-	static ParamValidator.Validate validateDeviceType(ProductA productA) {
-		Integer deviceType = productA.getProductE().getDeviceType();
-		if (ObjectUtils.isNull(deviceType)) {
-			return ParamValidator.invalidate("设备类型不能为空");
-		}
-		if (!Arrays.stream(DeviceType.values()).map(DeviceType::getCode).toList().contains(deviceType)) {
-			return ParamValidator.invalidate("设备类型不存在");
-		}
-		return ParamValidator.validate();
-	}
-
-	static ParamValidator.Validate validateCpId(ProductA productA) {
-		Long cpId = productA.getProductE().getCpId();
-		if (ObjectUtils.isNull(cpId)) {
-			return ParamValidator.invalidate("通讯协议ID不能为空");
-		}
-		if (cpId < 1) {
-			return ParamValidator.invalidate("通讯协议ID必须大于0");
-		}
-		return ParamValidator.validate();
-	}
-
-	static ParamValidator.Validate validateTpId(ProductA productA) {
-		Long tpId = productA.getProductE().getTpId();
-		if (ObjectUtils.isNull(tpId)) {
-			return ParamValidator.invalidate("传输协议ID不能为空");
-		}
-		if (tpId < 1) {
-			return ParamValidator.invalidate("传输协议ID必须大于0");
 		}
 		return ParamValidator.validate();
 	}

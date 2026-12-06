@@ -42,21 +42,6 @@ export default () => {
 		createTime: string | undefined;
 	};
 
-	const deviceTypeOptions = [
-		{
-			value: 1,
-			label: t('iot.product.deviceType.direct'),
-		},
-		{
-			value: 2,
-			label: t('iot.product.deviceType.gateway'),
-		},
-		{
-			value: 3,
-			label: t('iot.product.deviceType.monitor'),
-		},
-	];
-
 	const getPageQueryParam = (params: any) => {
 		return {
 			pageSize: params?.pageSize,
@@ -153,35 +138,10 @@ export default () => {
 			},
 		},
 		{
-			title: t('iot.product.deviceType'),
-			key: 'deviceType',
-			dataIndex: 'deviceType',
-			valueType: 'select',
-			ellipsis: true,
-			fieldProps: {
-				placeholder: t('iot.product.placeholder.deviceType'),
-				options: deviceTypeOptions,
-			},
-		},
-		{
-			title: t('iot.product.cpId'),
-			dataIndex: 'cpId',
-			valueType: 'digit',
-			hideInSearch: true,
-			ellipsis: true,
-		},
-		{
-			title: t('iot.product.tpId'),
-			dataIndex: 'tpId',
-			valueType: 'digit',
-			hideInSearch: true,
-			ellipsis: true,
-		},
-		{
 			title: t('iot.product.remark'),
 			dataIndex: 'remark',
 			valueType: 'text',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 		},
 		{
@@ -189,7 +149,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},
@@ -287,7 +247,6 @@ export default () => {
 				readOnly={readOnly}
 				dataSource={dataSource}
 				categoryTree={categoryTree}
-				deviceTypeOptions={deviceTypeOptions}
 				onComponent={async () => {
 					// @ts-ignore
 					actionRef?.current?.reload();

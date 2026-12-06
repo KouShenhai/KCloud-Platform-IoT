@@ -44,17 +44,8 @@ public class ProductCO extends ClientObject {
 	@Schema(name = "产品类别", description = "产品类别")
 	private Long categoryId;
 
-	@Schema(name = "设备类型 1直连设备 2网关设备 3监控设备", description = "设备类型 1直连设备 2网关设备 3监控设备")
-	private Integer deviceType;
-
 	@Schema(name = "产品图片URL", description = "产品图片URL")
 	private String imgUrl;
-
-	@Schema(name = "通讯协议ID", description = "通讯协议ID")
-	private Long cpId;
-
-	@Schema(name = "传输协议ID", description = "传输协议ID")
-	private Long tpId;
 
 	@Schema(name = "备注", description = "备注")
 	private String remark;

@@ -220,10 +220,7 @@ export default {
 	// iot/product
 	'iot.product.name': '产品名称',
 	'iot.product.categoryId': '产品类别',
-	'iot.product.deviceType': '设备类型',
 	'iot.product.imgUrl': '产品图片URL',
-	'iot.product.cpId': '通讯协议ID',
-	'iot.product.tpId': '传输协议ID',
 	'iot.product.remark': '产品备注',
 	'iot.product.insert': '新增产品',
 	'iot.product.view': '查看产品',
@@ -233,16 +230,10 @@ export default {
 	'iot.product.deviceType.monitor': '监控设备',
 	'iot.product.placeholder.name': '请输入产品名称',
 	'iot.product.placeholder.categoryId': '请选择产品类别',
-	'iot.product.placeholder.deviceType': '请选择设备类型',
 	'iot.product.placeholder.imgUrl': '请输入产品图片URL',
-	'iot.product.placeholder.cpId': '请输入通讯协议ID',
-	'iot.product.placeholder.tpId': '请输入传输协议ID',
 	'iot.product.placeholder.remark': '请输入产品备注',
 	'iot.product.required.name': '请输入产品名称',
 	'iot.product.required.categoryId': '请选择产品类别',
-	'iot.product.required.deviceType': '请选择设备类型',
-	'iot.product.required.cpId': '请输入通讯协议ID',
-	'iot.product.required.tpId': '请输入传输协议ID',
 
 	// iot/session
 	'iot.session.id': '会话ID',
