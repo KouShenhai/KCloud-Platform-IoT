@@ -118,13 +118,13 @@ export default () => {
 			dataIndex: 'host',
 			valueType: 'text',
 			ellipsis: true,
-			hideInSearch: true,
+			search: false,
 		},
 		{
 			title: t('iot.session.port'),
 			dataIndex: 'port',
 			valueType: 'digit',
-			hideInSearch: true,
+			search: false,
 			width: 120,
 			fieldProps: {
 				stringMode: true,
@@ -155,7 +155,7 @@ export default () => {
 		{
 			title: t('iot.session.state'),
 			dataIndex: 'state',
-			hideInSearch: true,
+			search: false,
 			ellipsis: true,
 			valueEnum: {
 				'0': { text: t('iot.session.close'), status: 'Error' },
@@ -167,13 +167,14 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},
 		{
 			title: t('common.createTime'),
-			dataIndex: 'createTime',
+			key: 'createTimeValue',
+			dataIndex: 'createTimeValue',
 			valueType: 'dateRange',
 			hideInTable: true,
 			fieldProps: {

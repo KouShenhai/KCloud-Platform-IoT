@@ -260,7 +260,9 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 			title={t('iot.product.thingModel.selectTitle')}
 			width={1000}
 			destroyOnHidden
-			maskClosable={false}
+			mask={{
+				closable: false
+			}}
 			onCancel={onCancel}
 			okText={
 				selectedMap.size > 0

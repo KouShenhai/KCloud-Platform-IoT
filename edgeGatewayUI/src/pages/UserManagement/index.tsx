@@ -153,7 +153,7 @@ const UserManagement: React.FC = () => {
         title="New User"
         open={createOpen}
         modalProps={{
-          destroyOnClose: true,
+          destroyOnHidden: true,
           onCancel: () => setCreateOpen(false),
         }}
         onFinish={async (values) => {
@@ -206,7 +206,7 @@ const UserManagement: React.FC = () => {
             : undefined
         }
         modalProps={{
-          destroyOnClose: true,
+          destroyOnHidden: true,
           onCancel: () => setEditUser(undefined),
         }}
         onFinish={async (values) => {
@@ -251,7 +251,7 @@ const UserManagement: React.FC = () => {
         title="Reset Password"
         open={!!passwordUser}
         modalProps={{
-          destroyOnClose: true,
+          destroyOnHidden: true,
           onCancel: () => setPasswordUser(undefined),
         }}
         onFinish={async (values) => {

@@ -275,7 +275,7 @@ export default {
 	'iot.session.placeholder.password': 'Please enter session password',
 
 	// iot/device
-	'iot.device.sn': 'Serial Number',
+	'iot.device.sn': 'Device SN',
 	'iot.device.name': 'Device Name',
 	'iot.device.status': 'Status',
 	'iot.device.productId': 'Product',
@@ -378,6 +378,7 @@ export default {
 	'iot.gateway.preview.propertyValue': 'Value',
 	'iot.gateway.sn': 'Gateway SN',
 	'iot.gateway.name': 'Gateway Name',
+	'iot.gateway.sessionId': 'Bind Session',
 	'iot.gateway.state': 'Gateway State',
 	'iot.gateway.remark': 'Remark',
 	'iot.gateway.insert': 'Insert Gateway',
@@ -387,8 +388,10 @@ export default {
 	'iot.gateway.state.offline': 'Offline',
 	'iot.gateway.placeholder.sn': 'Please enter gateway sn',
 	'iot.gateway.placeholder.name': 'Please enter gateway name',
+	'iot.gateway.placeholder.sessionId': 'Please select session',
 	'iot.gateway.required.sn': 'Please enter gateway sn',
 	'iot.gateway.required.name': 'Please enter gateway name',
+	'iot.gateway.required.sessionId': 'Please select session',
 
 	// iot/thingModel
 	'iot.thingModel.insert': 'Insert Thing Model',

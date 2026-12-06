@@ -25,9 +25,11 @@ export const UserResetPwdDrawer: React.FC<UserResetPwdDrawerProps> = ({
 			open={visible}
 			title={t('sys.user.resetPwd.title')}
 			drawerProps={{
-				destroyOnClose: true,
+				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			submitter={{
 				submitButtonProps: {

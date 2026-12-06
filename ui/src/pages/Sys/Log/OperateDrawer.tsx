@@ -48,9 +48,11 @@ export const OperateLogDrawer: React.FC<OperateLogDrawerProps> = ({
 			open={modalVisit}
 			title={t('sys.operateLog.drawer.title')}
 			drawerProps={{
-				destroyOnClose: true,
+				destroyOnHidden: true,
 				closable: false,
-				maskClosable: false,
+				mask: {
+					closable: false,
+				}
 			}}
 			width={1200}
 			initialValues={dataSource}

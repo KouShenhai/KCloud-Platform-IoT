@@ -378,6 +378,7 @@ export default {
 	'iot.gateway.preview.propertyValue': '值',
 	'iot.gateway.sn': '网关序列号',
 	'iot.gateway.name': '网关名称',
+	'iot.gateway.sessionId': '绑定会话',
 	'iot.gateway.state': '网关状态',
 	'iot.gateway.remark': '网关备注',
 	'iot.gateway.insert': '新增网关',
@@ -387,8 +388,10 @@ export default {
 	'iot.gateway.state.offline': '离线',
 	'iot.gateway.placeholder.sn': '请输入网关序列号',
 	'iot.gateway.placeholder.name': '请输入网关名称',
+	'iot.gateway.placeholder.sessionId': '请选择会话',
 	'iot.gateway.required.sn': '请输入网关序列号',
 	'iot.gateway.required.name': '请输入网关名称',
+	'iot.gateway.required.sessionId': '请选择会话',
 
 	// iot/thingModel
 	'iot.thingModel.insert': '新增物模型',

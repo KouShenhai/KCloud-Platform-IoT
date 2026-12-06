@@ -192,7 +192,7 @@ const MenuManagement: React.FC = () => {
 				open={createOpen}
 				initialValues={{ sort: 1, status: 'enabled' }}
 				modalProps={{
-					destroyOnClose: true,
+					destroyOnHidden: true,
 					onCancel: () => setCreateOpen(false),
 				}}
 				onFinish={async (values) => {
@@ -259,7 +259,7 @@ const MenuManagement: React.FC = () => {
 						: undefined
 				}
 				modalProps={{
-					destroyOnClose: true,
+					destroyOnHidden: true,
 					onCancel: () => setEditMenu(undefined),
 				}}
 				onFinish={async (values) => {

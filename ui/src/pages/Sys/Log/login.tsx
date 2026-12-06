@@ -151,7 +151,7 @@ export default () => {
 		{
 			title: t('sys.loginLog.status'),
 			dataIndex: 'status',
-			hideInSearch: true,
+			search: false,
 			valueEnum: {
 				'0': { text: t('sys.loginLog.status.success'), status: 'Success' },
 				'1': { text: t('sys.loginLog.status.fail'), status: 'Error' },
@@ -200,7 +200,7 @@ export default () => {
 		{
 			title: t('sys.loginLog.type'),
 			dataIndex: 'type',
-			hideInSearch: true,
+			search: false,
 			valueEnum: {
 				authorization_code: {
 					text: t('sys.loginLog.type.authorizationCode'),
@@ -221,7 +221,7 @@ export default () => {
 			key: 'createTime',
 			dataIndex: 'createTime',
 			valueType: 'dateTime',
-			hideInSearch: true,
+			search: false,
 			width: 160,
 			ellipsis: true,
 		},
