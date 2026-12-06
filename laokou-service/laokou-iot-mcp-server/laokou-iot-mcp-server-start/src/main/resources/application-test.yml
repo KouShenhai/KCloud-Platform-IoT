@@ -63,7 +63,7 @@ spring:
         heart-beat-timeout: 60000
         # 元数据
         metadata:
-          version: v1
+          version: ${VERSION:v1}
           grpc_version: ${GRPC_VERSION:v1}
           management.context-path: /api/actuator
       config:
