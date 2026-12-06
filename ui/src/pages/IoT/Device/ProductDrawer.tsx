@@ -171,7 +171,7 @@ const BoundThingModelTable: React.FC<BoundThingModelTableProps> = ({
 				dataSource={value}
 				locale={{ emptyText: t('iot.product.thingModel.empty') }}
 				pagination={{
-					pageSize: 5,
+					pageSize: 10,
 					hideOnSinglePage: true,
 					size: 'small',
 				}}
