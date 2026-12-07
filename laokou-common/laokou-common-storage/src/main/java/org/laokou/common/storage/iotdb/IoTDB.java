@@ -30,9 +30,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -86,16 +89,21 @@ public class IoTDB extends AbstractDataSource {
 	public void create(Table table) {
 		IoTDBConfig iotdbConfig = (IoTDBConfig) config;
 		boolean tableModel = iotdbConfig.getModel() == IoTDBConfig.Model.TABLE;
-		List<String> statements = tableModel ? buildTableModelStatements(iotdbConfig, table)
+		List<TableModelColumn> tableModelColumns = tableModel ? buildTableModelColumns(table) : List.of();
+		List<String> statements = tableModel ? buildTableModelStatements(iotdbConfig, table, tableModelColumns)
 				: buildCreateStatements(iotdbConfig, table);
 		String devicePath = tableModel ? null : resolveDevicePath(iotdbConfig.getDatabasePath(), table.getName());
 		HikariDataSource dataSource = requireOpenDataSource();
 		try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
 			statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
 			if (tableModel) {
-				for (String sql : statements) {
-					statement.execute(sql);
+				statement.execute(statements.get(0));
+				statement.execute(statements.get(1));
+				validateTableModelSchema(statement, iotdbConfig.getDbName(), table.getName(), table, true);
+				for (int index = 2; index < statements.size(); index++) {
+					statement.execute(statements.get(index));
 				}
+				validateTableModelSchema(statement, iotdbConfig.getDbName(), table.getName(), table, false);
 			}
 			else {
 				ensureDatabase(statement, iotdbConfig.getDatabasePath());
@@ -162,20 +170,41 @@ public class IoTDB extends AbstractDataSource {
 	}
 
 	static List<String> buildTableModelStatements(IoTDBConfig config, Table table) {
+		return buildTableModelStatements(config, table, buildTableModelColumns(table));
+	}
+
+	private static List<String> buildTableModelStatements(IoTDBConfig config, Table table,
+			List<TableModelColumn> columns) {
 		if (table == null) {
 			throw new IllegalArgumentException("Table definition is required");
 		}
 		String databaseName = validateTableIdentifier(config.getDbName(), "database name");
 		String tableName = validateTableIdentifier(table.getName(), "table name");
+		String qualifiedTableName = quoteTableIdentifier(databaseName) + "." + quoteTableIdentifier(tableName);
+		List<String> statements = new ArrayList<>(columns.size() + 2);
+		List<String> definitions = new ArrayList<>(columns.size());
+		statements.add("CREATE DATABASE IF NOT EXISTS " + quoteTableIdentifier(databaseName));
+		for (TableModelColumn column : columns) {
+			definitions.add(quoteTableIdentifier(column.name()) + " " + column.dataType() + " " + column.role());
+			statements.add("ALTER TABLE IF EXISTS " + qualifiedTableName + " ADD COLUMN IF NOT EXISTS "
+					+ quoteTableIdentifier(column.name()) + " " + column.dataType() + " " + column.role());
+		}
+		statements.add(1,
+				"CREATE TABLE IF NOT EXISTS " + qualifiedTableName + " (" + String.join(", ", definitions) + ")");
+		return List.copyOf(statements);
+	}
+
+	private static List<TableModelColumn> buildTableModelColumns(Table table) {
+		if (table == null) {
+			throw new IllegalArgumentException("Table definition is required");
+		}
 		Set<Table.Column> columns = table.getColumns();
 		if (columns == null || columns.isEmpty()) {
 			throw new IllegalArgumentException("Table must contain at least one column");
 		}
 
-		List<String> statements = new ArrayList<>(columns.size() + 2);
-		List<String> definitions = new ArrayList<>(columns.size());
+		List<TableModelColumn> tableModelColumns = new ArrayList<>(columns.size());
 		Set<String> columnNames = new HashSet<>();
-		statements.add("CREATE DATABASE IF NOT EXISTS " + databaseName);
 		for (Table.Column column : columns) {
 			if (column == null) {
 				throw new IllegalArgumentException("Column definition is required");
@@ -189,13 +218,47 @@ public class IoTDB extends AbstractDataSource {
 			}
 			Table.Column.Role role = column.getRole() == null ? Table.Column.Role.FIELD : column.getRole();
 			String dataType = resolveTableColumnType(column.getType(), role);
-			definitions.add(columnName + " " + dataType + " " + role.name());
-			statements.add("ALTER TABLE IF EXISTS " + databaseName + "." + tableName + " ADD COLUMN IF NOT EXISTS "
-					+ columnName + " " + dataType + " " + role.name());
+			tableModelColumns.add(new TableModelColumn(columnName, dataType, role));
 		}
-		statements.add(1, "CREATE TABLE IF NOT EXISTS " + databaseName + "." + tableName + " ("
-				+ String.join(", ", definitions) + ")");
-		return List.copyOf(statements);
+		tableModelColumns.sort(Comparator.comparingInt((TableModelColumn column) -> column.role().ordinal())
+			.thenComparing(TableModelColumn::name, String.CASE_INSENSITIVE_ORDER)
+			.thenComparing(TableModelColumn::name));
+		return List.copyOf(tableModelColumns);
+	}
+
+	static void validateTableModelSchema(Statement statement, String databaseName, String tableName, Table table,
+			boolean allowMissingColumns) throws SQLException {
+		String qualifiedTableName = quoteTableIdentifier(validateTableIdentifier(databaseName, "database name")) + "."
+				+ quoteTableIdentifier(validateTableIdentifier(tableName, "table name"));
+		List<TableModelColumn> expectedColumns = buildTableModelColumns(table);
+		Map<String, ExistingTableColumn> existingColumns = new HashMap<>();
+		try (ResultSet results = statement.executeQuery("DESCRIBE " + qualifiedTableName)) {
+			while (results.next()) {
+				String columnName = results.getString("ColumnName");
+				if (columnName != null && !columnName.isBlank()) {
+					existingColumns.put(columnName.trim().toLowerCase(Locale.ROOT),
+							new ExistingTableColumn(results.getString("DataType"), results.getString("Category")));
+				}
+			}
+		}
+		for (TableModelColumn expectedColumn : expectedColumns) {
+			ExistingTableColumn existingColumn = existingColumns.get(expectedColumn.name().toLowerCase(Locale.ROOT));
+			if (existingColumn == null) {
+				if (allowMissingColumns) {
+					continue;
+				}
+				throw new SQLException("IoTDB table is missing requested column: " + expectedColumn.name());
+			}
+			if (!expectedColumn.dataType().equalsIgnoreCase(existingColumn.dataType())
+					|| !expectedColumn.role().name().equalsIgnoreCase(existingColumn.category())) {
+				throw new SQLException(
+						"IoTDB table column schema conflicts with requested definition: " + expectedColumn.name());
+			}
+		}
+	}
+
+	private static String quoteTableIdentifier(String identifier) {
+		return "\"" + identifier + "\"";
 	}
 
 	private static String resolveTableColumnType(String type, Table.Column.Role role) {
@@ -359,6 +422,12 @@ public class IoTDB extends AbstractDataSource {
 		hikariConfig.setMaximumPoolSize(10);
 		hikariConfig.setInitializationFailTimeout(1000);
 		return new HikariDataSource(hikariConfig);
+	}
+
+	private record TableModelColumn(String name, String dataType, Table.Column.Role role) {
+	}
+
+	private record ExistingTableColumn(String dataType, String category) {
 	}
 
 }

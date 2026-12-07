@@ -216,6 +216,7 @@ INSERT INTO "public"."sys_dict_item" VALUES (9, 1, 1, '2026-07-12 16:42:51.17466
 INSERT INTO "public"."sys_dict_item" VALUES (10, 1, 1, '2026-07-12 16:44:06.994159', '2026-07-12 16:44:07.015459', 0, 0, 1, 1, '转每分钟(r/min)', 'rpm', 2, '转每分钟(r/min)', 0, 3);
 INSERT INTO "public"."sys_dict_item" VALUES (11, 1, 1, '2026-07-13 14:59:05.461603', '2026-07-13 14:59:05.497696', 0, 0, 1, 1, 'TDengine', 'tdengine', 1, 'TDengine', 0, 4);
 INSERT INTO "public"."sys_dict_item" VALUES (20, 1, 1, '2026-11-18 00:00:00', '2026-11-18 00:00:00', 0, 0, 1, 1, 'IoTDB', 'iotdb', 2, 'Apache IoTDB', 0, 4);
+INSERT INTO "public"."sys_dict_item" VALUES (21, 1, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0, 0, 1, 1, 'IoTDB Table model', 'table_model', 3, 'IoTDB Table model', 0, 4);
 INSERT INTO "public"."sys_dict_item" VALUES (12, 1, 1, '2026-07-25 11:54:21.346795', '2026-07-25 11:54:28.647473', 0, 1, 1, 1, 'enum(枚举)', 'enum', 7, '', 0, 1);
 INSERT INTO "public"."sys_dict_item" VALUES (14, 1, 1, '2026-08-29 22:12:08.016539', '2026-08-29 22:12:08.056944', 0, 0, 1, 1, '0.1(保留1位小数)', '0.1', 1, '', 0, 5);
 INSERT INTO "public"."sys_dict_item" VALUES (15, 1, 1, '2026-08-29 22:12:27.993262', '2026-08-29 22:12:28.025003', 0, 0, 1, 1, '0.01(保留2位小数)', '0.01', 2, '', 0, 5);
@@ -223,6 +224,9 @@ INSERT INTO "public"."sys_dict_item" VALUES (16, 1, 1, '2026-08-29 22:50:52.3922
 INSERT INTO "public"."sys_dict_item" VALUES (17, 1, 1, '2026-08-29 23:58:21.87251', '2026-08-29 23:58:21.896256', 0, 0, 1, 1, '0.0001(保留4位小数)', '0.0001', 4, '', 0, 5);
 INSERT INTO "public"."sys_dict_item" VALUES (18, 1, 1, '2026-08-29 23:58:45.340352', '2026-08-29 23:58:45.357984', 0, 0, 1, 1, '0.00001(保留5位小数)', '0.00001', 5, '', 0, 5);
 INSERT INTO "public"."sys_dict_item" VALUES (19, 1, 1, '2026-08-29 23:59:16.00407', '2026-08-29 23:59:16.020842', 0, 0, 1, 1, '0.000001(保留6位小数)', '0.000001', 6, '', 0, 5);
+
+SELECT setval(pg_get_serial_sequence('public.sys_dict_item', 'id'),
+              COALESCE((SELECT MAX(id) FROM "public"."sys_dict_item"), 1), true);
 
 -- ----------------------------
 -- -------------国际化菜单------------

@@ -1,7 +1,8 @@
 # Apache IoTDB
 
-The platform integrates Apache IoTDB through the `iotdb` data source type and
-the JDBC 2.0.8 client. The adapter targets IoTDB's Tree data model.
+The platform integrates Apache IoTDB through the JDBC 2.0.8 client. The
+`iotdb` data source type uses the Tree model by default. The `table_model` data
+source type selects the Table model.
 
 ## Data source settings
 
@@ -9,6 +10,8 @@ the JDBC 2.0.8 client. The adapter targets IoTDB's Tree data model.
 - Username and password: the IoTDB account used for JDBC RPC access.
 - Database name: a valid IoTDB path below `root`, such as `kcloud_platform_iot`
   or `root.kcloud_platform_iot`.
+- The Table model accepts a single database name, such as
+  `kcloud_platform_iot`, and connects with `sql_dialect=table`.
 
 The data source check opens a bounded JDBC connection and runs `SHOW DATABASES`.
 The adapter uses a HikariCP pool with bounded connection, validation, and query
@@ -16,7 +19,16 @@ timeouts. `close()` releases the pool.
 
 ## Schema mapping
 
-`DataSource.create(Table)` reads `SHOW DATABASES` and creates the configured
+For the Table model, `DataSource.create(Table)` creates the configured database
+and table when needed, adds missing columns, and then checks existing columns
+against their requested type and role. A mismatch fails schema creation.
+Columns use the `TAG`, `ATTRIBUTE`, or `FIELD` role. `TAG` and `ATTRIBUTE`
+columns use `STRING`, while `FIELD` columns require a data type. IoTDB supplies
+the `time` column, so it must not be included in the table definition. Table,
+database, and column names must be single ASCII identifiers and are emitted as
+quoted SQL identifiers.
+
+For the Tree model, `DataSource.create(Table)` reads `SHOW DATABASES` and creates the configured
 database only when its exact path is absent. It then reads
 `SHOW TIMESERIES <device>.*` and creates only missing measurements. This uses
 ordinary `CREATE DATABASE` and `CREATE TIMESERIES` syntax, as supported by
@@ -40,7 +52,8 @@ creation; it does not define generic telemetry insert or query operations.
 
 ## Validation
 
-The storage module's unit tests cover endpoint normalization, type mapping,
-database path boundaries, generated DDL, existing-path checks, and concurrent
-creation races without requiring a running server. The Docker Compose IoTDB
-service is pinned to `apache/iotdb:2.0.8` for manual integration tests.
+The storage module's unit tests cover endpoint normalization, model selection,
+type mapping, schema validation, deterministic DDL, existing-path checks, and
+concurrent Tree-model creation races without requiring a running server. The
+Docker Compose IoTDB service is pinned to `apache/iotdb:2.0.8` for manual
+integration tests.

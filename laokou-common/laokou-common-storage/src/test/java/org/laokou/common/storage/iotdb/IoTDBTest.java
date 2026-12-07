@@ -23,6 +23,7 @@ import org.laokou.common.storage.Table;
 import org.laokou.common.storage.model.enums.IoTDBColumnType;
 import org.laokou.common.storage.model.enums.StoragePolicy;
 import org.laokou.common.storage.model.valueobject.SourceV;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.mockito.Mockito;
 
 import java.sql.ResultSet;
@@ -116,21 +117,31 @@ class IoTDBTest {
 		List<String> statements = IoTDB.buildTableModelStatements(config, table);
 
 		Assertions.assertThat(statements)
-			.hasSize(7)
-			.contains("CREATE DATABASE IF NOT EXISTS factory")
-			.noneMatch(sql -> sql.contains(" TIME") || sql.contains("time "))
-			.anyMatch(sql -> sql.startsWith("CREATE TABLE IF NOT EXISTS factory.sensor_reading ("))
-			.anyMatch(sql -> sql
-				.equals("ALTER TABLE IF EXISTS factory.sensor_reading ADD COLUMN IF NOT EXISTS region STRING TAG"))
-			.anyMatch(sql -> sql
-				.equals("ALTER TABLE IF EXISTS factory.sensor_reading ADD COLUMN IF NOT EXISTS model STRING ATTRIBUTE"))
-			.anyMatch(sql -> sql.equals(
-					"ALTER TABLE IF EXISTS factory.sensor_reading ADD COLUMN IF NOT EXISTS temperature FLOAT FIELD"))
-			.anyMatch(sql -> sql
-				.equals("ALTER TABLE IF EXISTS factory.sensor_reading ADD COLUMN IF NOT EXISTS online BOOLEAN FIELD"));
-		Assertions.assertThat(statements)
-			.anyMatch(sql -> sql.equals(
-					"ALTER TABLE IF EXISTS factory.sensor_reading ADD COLUMN IF NOT EXISTS description STRING FIELD"));
+			.containsExactly("CREATE DATABASE IF NOT EXISTS \"factory\"",
+					"CREATE TABLE IF NOT EXISTS \"factory\".\"sensor_reading\" (\"region\" STRING TAG, "
+							+ "\"model\" STRING ATTRIBUTE, \"description\" STRING FIELD, \"online\" BOOLEAN FIELD, "
+							+ "\"temperature\" FLOAT FIELD)",
+					"ALTER TABLE IF EXISTS \"factory\".\"sensor_reading\" ADD COLUMN IF NOT EXISTS \"region\" STRING TAG",
+					"ALTER TABLE IF EXISTS \"factory\".\"sensor_reading\" ADD COLUMN IF NOT EXISTS \"model\" STRING ATTRIBUTE",
+					"ALTER TABLE IF EXISTS \"factory\".\"sensor_reading\" ADD COLUMN IF NOT EXISTS \"description\" STRING FIELD",
+					"ALTER TABLE IF EXISTS \"factory\".\"sensor_reading\" ADD COLUMN IF NOT EXISTS \"online\" BOOLEAN FIELD",
+					"ALTER TABLE IF EXISTS \"factory\".\"sensor_reading\" ADD COLUMN IF NOT EXISTS \"temperature\" FLOAT FIELD");
+	}
+
+	@Test
+	void shouldQuoteReservedTableModelIdentifiers() {
+		IoTDBConfig config = new IoTDBConfig("localhost", "root", "secret", "order", IoTDBConfig.Model.TABLE);
+		Table.Column column = new Table.Column();
+		column.setName("group");
+		column.setType("int");
+		Table table = new Table();
+		table.setName("select");
+		table.setColumns(Set.of(column));
+
+		Assertions.assertThat(IoTDB.buildTableModelStatements(config, table))
+			.containsExactly("CREATE DATABASE IF NOT EXISTS \"order\"",
+					"CREATE TABLE IF NOT EXISTS \"order\".\"select\" (\"group\" INT32 FIELD)",
+					"ALTER TABLE IF EXISTS \"order\".\"select\" ADD COLUMN IF NOT EXISTS \"group\" INT32 FIELD");
 	}
 
 	@Test
@@ -219,6 +230,79 @@ class IoTDBTest {
 		Assertions.assertThatThrownBy(() -> IoTDB.buildTableModelStatements(config, table))
 			.isInstanceOf(IllegalArgumentException.class)
 			.hasMessageContaining("table name");
+	}
+
+	@Test
+	void shouldRejectExistingTableColumnSchemaConflicts() throws SQLException {
+		IoTDBConfig config = new IoTDBConfig("localhost", "root", "secret", "factory", IoTDBConfig.Model.TABLE);
+		Table.Column temperature = new Table.Column();
+		temperature.setName("temperature");
+		temperature.setType("float");
+		Table table = new Table();
+		table.setName("sensor_reading");
+		table.setColumns(Set.of(temperature));
+		Statement statement = Mockito.mock(Statement.class);
+		ResultSet columns = Mockito.mock(ResultSet.class);
+		Mockito.when(statement.executeQuery("DESCRIBE \"factory\".\"sensor_reading\"")).thenReturn(columns);
+		Mockito.when(columns.next()).thenReturn(true, false);
+		Mockito.when(columns.getString("ColumnName")).thenReturn("temperature");
+		Mockito.when(columns.getString("DataType")).thenReturn("DOUBLE");
+		Mockito.when(columns.getString("Category")).thenReturn("FIELD");
+
+		Assertions
+			.assertThatThrownBy(
+					() -> IoTDB.validateTableModelSchema(statement, config.getDbName(), table.getName(), table, true))
+			.isInstanceOf(SQLException.class)
+			.hasMessageContaining("conflicts");
+	}
+
+	@Test
+	void shouldRejectExistingTableColumnRoleConflicts() throws SQLException {
+		IoTDBConfig config = new IoTDBConfig("localhost", "root", "secret", "factory", IoTDBConfig.Model.TABLE);
+		Table.Column region = new Table.Column();
+		region.setName("region");
+		region.setRole(Table.Column.Role.TAG);
+		Table table = new Table();
+		table.setName("sensor_reading");
+		table.setColumns(Set.of(region));
+		Statement statement = Mockito.mock(Statement.class);
+		ResultSet columns = Mockito.mock(ResultSet.class);
+		Mockito.when(statement.executeQuery("DESCRIBE \"factory\".\"sensor_reading\"")).thenReturn(columns);
+		Mockito.when(columns.next()).thenReturn(true, false);
+		Mockito.when(columns.getString("ColumnName")).thenReturn("region");
+		Mockito.when(columns.getString("DataType")).thenReturn("STRING");
+		Mockito.when(columns.getString("Category")).thenReturn("ATTRIBUTE");
+
+		Assertions
+			.assertThatThrownBy(
+					() -> IoTDB.validateTableModelSchema(statement, config.getDbName(), table.getName(), table, true))
+			.isInstanceOf(SQLException.class)
+			.hasMessageContaining("conflicts");
+	}
+
+	@Test
+	void shouldAllowMissingColumnsBeforeAddingThemAndRejectThemAfterward() throws SQLException {
+		IoTDBConfig config = new IoTDBConfig("localhost", "root", "secret", "factory", IoTDBConfig.Model.TABLE);
+		Table.Column temperature = new Table.Column();
+		temperature.setName("temperature");
+		temperature.setType("float");
+		Table table = new Table();
+		table.setName("sensor_reading");
+		table.setColumns(Set.of(temperature));
+		Statement statement = Mockito.mock(Statement.class);
+		ResultSet columns = Mockito.mock(ResultSet.class);
+		Mockito.when(statement.executeQuery("DESCRIBE \"factory\".\"sensor_reading\"")).thenReturn(columns);
+		Mockito.when(columns.next()).thenReturn(false);
+
+		Assertions
+			.assertThatCode(
+					() -> IoTDB.validateTableModelSchema(statement, config.getDbName(), table.getName(), table, true))
+			.doesNotThrowAnyException();
+		Assertions
+			.assertThatThrownBy(
+					() -> IoTDB.validateTableModelSchema(statement, config.getDbName(), table.getName(), table, false))
+			.isInstanceOf(SQLException.class)
+			.hasMessageContaining("missing requested column");
 	}
 
 	@Test
@@ -379,7 +463,9 @@ class IoTDBTest {
 		SourceV source = new SourceV("localhost", "factory", "root", "secret");
 
 		Assertions.assertThat(StoragePolicy.getByCode("iotdb").toDataSource(source)).isInstanceOf(IoTDB.class);
-		Assertions.assertThat(StoragePolicy.getByCode("table_model").toDataSource(source)).isInstanceOf(IoTDB.class);
+		IoTDB tableModelDataSource = (IoTDB) StoragePolicy.getByCode("table_model").toDataSource(source);
+		IoTDBConfig tableModelConfig = (IoTDBConfig) ReflectionTestUtils.getField(tableModelDataSource, "config");
+		Assertions.assertThat(tableModelConfig.getModel()).isEqualTo(IoTDBConfig.Model.TABLE);
 	}
 
 	private static String temperatureSql(String path) {
