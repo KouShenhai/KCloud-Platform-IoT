@@ -67,9 +67,6 @@ public class LongType implements Serializable {
 		if (StringUtils.hasText(step) && !Arrays.stream(Step.values()).map(Step::getCode).toList().contains(step)) {
 			return ParamValidator.invalidate("步长不存在");
 		}
-		if (!StringUtils.hasText(precision)) {
-			return ParamValidator.invalidate("精度不能为空");
-		}
 		return ParamValidator.validate();
 	}
 

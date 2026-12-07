@@ -184,7 +184,7 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 			}
 			if (hasSpecValue(data?.precision)) {
 				lines.push(
-					<div key="unit" style={{ fontSize: 12 }}>
+					<div key="precision" style={{ fontSize: 12 }}>
 						精度：
 						<span style={{ color: '#fd5251' }}>
 							{numberPrecisionMap.get(String(data.precision)) || data.precision}

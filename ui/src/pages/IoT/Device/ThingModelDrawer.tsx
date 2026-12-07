@@ -353,14 +353,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							readonly={readOnly}
 							name="precision"
 							label="精度"
-							initialValue="standard"
 							options={numberPrecisions}
-							rules={[
-								{
-									required: true,
-									message: "请选择精度",
-								}
-							]}
 						/>
 					</Col>
 				</Row>
@@ -410,14 +403,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							readonly={readOnly}
 							name="precision"
 							label="精度"
-							initialValue="standard"
 							options={numberPrecisions}
-							rules={[
-								{
-									required: true,
-									message: "请选择精度",
-								}
-							]}
 						/>
 					</Col>
 				</Row>
