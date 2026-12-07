@@ -162,6 +162,11 @@
     </dependency>
     <dependency>
       <groupId>org.laokou</groupId>
+      <artifactId>laokou-common-storage-hbase</artifactId>
+      <version>${revision}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.laokou</groupId>
       <artifactId>laokou-common-mcp</artifactId>
       <version>${revision}</version>
     </dependency>

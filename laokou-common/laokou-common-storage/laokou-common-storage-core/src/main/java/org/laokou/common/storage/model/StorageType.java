@@ -52,6 +52,8 @@ public final class StorageType {
 
 	public static final String DORIS = "doris";
 
+	public static final String HBASE = "hbase";
+
 	private StorageType() {
 	}
 

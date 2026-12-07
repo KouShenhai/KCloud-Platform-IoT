@@ -49,7 +49,7 @@ public class StorageConfig {
 
 	// @formatter:off
 	/**
-	 * 数据源类型（mysql / timescaledb / oracle / sqlserver / tdengine / iotdb / iotdb-table / iotdb-tree / elasticsearch / influxdb / mongodb / clickhouse / doris）.
+	 * 数据源类型（mysql / timescaledb / oracle / sqlserver / tdengine / iotdb / iotdb-table / iotdb-tree / elasticsearch / influxdb / mongodb / clickhouse / doris / hbase）.
 	 */
 	// @formatter:on
 	private String type;

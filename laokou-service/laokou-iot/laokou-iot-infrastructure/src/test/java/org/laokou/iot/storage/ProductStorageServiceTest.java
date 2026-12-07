@@ -262,8 +262,8 @@ class ProductStorageServiceTest {
 		Assertions.assertEquals(ColumnRole.TAG, influxReq.getColumnDefinitions().get(1).getEffectiveRole());
 		Assertions.assertEquals(23.5F, influxReq.getRows().get(0).get("temperature"));
 
-		// 3. MongoDB / ClickHouse / Doris
-		for (String type : List.of(StorageType.MONGODB, StorageType.CLICKHOUSE, StorageType.DORIS)) {
+		// 3. MongoDB / ClickHouse / Doris / HBase
+		for (String type : List.of(StorageType.MONGODB, StorageType.CLICKHOUSE, StorageType.DORIS, StorageType.HBASE)) {
 			StorageConfig cfg = StorageConfig.builder()
 				.id(type + "-1")
 				.type(type)

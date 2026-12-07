@@ -296,7 +296,7 @@ public final class ProductStorageSchemaBuilder {
 		}
 
 		// TimescaleDB / MySQL / Oracle / SQL Server / IoTDB Table Model / Elasticsearch /
-		// InfluxDB / MongoDB / ClickHouse / Doris
+		// InfluxDB / MongoDB / ClickHouse / Doris / HBase
 		List<ColumnDefinition> allDefs = new ArrayList<>(thingCols.size() + 5);
 		allDefs.add(timeColumnDefinition());
 		allDefs.addAll(systemTagDefinitions());

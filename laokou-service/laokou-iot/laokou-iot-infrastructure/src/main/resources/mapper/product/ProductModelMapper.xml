@@ -23,9 +23,9 @@
 	<select id="selectObjectPage"
 			resultType="org.laokou.iot.product.gatewayimpl.database.dataobject.ProductModelDO">
 		SELECT id,
-                 product_id,
-                 model_id,
-             create_time
+    product_id,
+    model_id,
+    create_time
 		from iot_product_model
 		where del_flag = 0
         <if test="pageQuery.params.startDate != null and pageQuery.params.startDate != ''">
@@ -69,15 +69,13 @@
 		       tm."name",
 		       tm.code,
 		       tm.data_type,
-		       tm.spec,
 		       tm.remark
 		from iot_product_model pm
 		inner join iot_thing_model tm on pm.model_id = tm.id
 		where pm.product_id = #{productId}
 		  and pm.del_flag = 0
       and tm.del_flag = 0
-		order by tm.sort asc
-		order by tm.id desc
+		order by tm.sort, tm.id asc
 	</select>
 
 </mapper>
