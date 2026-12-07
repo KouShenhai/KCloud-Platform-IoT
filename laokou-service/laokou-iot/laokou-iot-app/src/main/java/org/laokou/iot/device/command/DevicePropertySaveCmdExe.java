@@ -17,28 +17,16 @@
 
 package org.laokou.iot.device.command;
 
-import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.mqtt.client.message.UpReportPropertiesDeviceMessage;
-import org.laokou.common.mybatisplus.util.TransactionalUtils;
-import org.laokou.common.tenant.constant.DSConstants;
-import org.laokou.iot.device.ability.DeviceDomainService;
-import org.laokou.iot.device.convertor.DeviceConvertor;
-import org.laokou.iot.device.factory.DeviceDomainFactory;
-import org.laokou.iot.device.gatewayimpl.database.DeviceMapper;
-import org.laokou.iot.device.gatewayimpl.database.dataobject.DeviceDO;
-import org.laokou.iot.device.model.DevicePropertyA;
+import org.laokou.iot.storage.ProductStorageService;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
- * 保存设备历史属性命令执行器.
+ * 保存设备历史属性命令执行器：按产品与物模型动态拆列建表/扩列，并通过各数据源原生高性能协议批量落库.
  *
  * @author laokou
  */
@@ -47,34 +35,17 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class DevicePropertySaveCmdExe {
 
-	private final DeviceMapper deviceMapper;
-
-	private final DeviceDomainService deviceDomainService;
-
-	private final TransactionalUtils transactionalUtils;
+	private final ProductStorageService productStorageService;
 
 	public void executeBatch(List<UpReportPropertiesDeviceMessage> messages) {
 		if (messages == null || messages.isEmpty()) {
 			return;
 		}
 		try {
-			DynamicDataSourceContextHolder.push(DSConstants.IOT);
-			Map<String, DeviceDO> deviceMap = new HashMap<>(messages.size());
-			for (UpReportPropertiesDeviceMessage msg : messages) {
-				if (msg == null || !StringUtils.hasText(msg.getDeviceSn())) {
-					continue;
-				}
-				DeviceDO deviceDO = deviceMap.computeIfAbsent(msg.getDeviceSn(), sn -> deviceMapper
-					.selectOne(Wrappers.lambdaQuery(DeviceDO.class).eq(DeviceDO::getSn, sn).last("limit 1")));
-				DevicePropertyA devicePropertyA = DeviceDomainFactory.createDevicePropertyA()
-					.create(DeviceConvertor.toEntity(msg, deviceDO));
-			}
+			productStorageService.saveDevicePropertiesBatch(messages);
 		}
 		catch (Exception ex) {
 			log.error("保存设备历史属性失败，错误信息：{}", ex.getMessage(), ex);
-		}
-		finally {
-			DynamicDataSourceContextHolder.poll();
 		}
 	}
 

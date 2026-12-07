@@ -17,10 +17,10 @@
 
 package org.laokou.common.storage.timescaledb;
 
+import org.jspecify.annotations.NonNull;
 import org.laokou.common.i18n.common.exception.BizException;
 import org.laokou.common.storage.util.IdentifierValidator;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
@@ -88,58 +88,62 @@ public final class TimescaleDbCopyFormatter {
 	}
 
 	private static void appendValue(StringBuilder sb, Object value) {
-		if (value == null) {
-			sb.append(NULL_TOKEN);
-			return;
-		}
-		if (value instanceof Boolean boolVal) {
-			sb.append(boolVal ? 't' : 'f');
-			return;
-		}
-		if (value instanceof Number numVal) {
-			sb.append(numVal);
-			return;
-		}
-		if (value instanceof Instant instant) {
-			sb.append(instant);
-			return;
-		}
-		if (value instanceof OffsetDateTime odt) {
-			sb.append(odt);
-			return;
-		}
-		if (value instanceof ZonedDateTime zdt) {
-			sb.append(zdt.toOffsetDateTime());
-			return;
-		}
-		if (value instanceof Timestamp ts) {
-			sb.append(ts.toInstant());
-			return;
-		}
-		if (value instanceof java.sql.Date sqlDate) {
-			sb.append(sqlDate.toLocalDate());
-			return;
-		}
-		if (value instanceof Date date) {
-			sb.append(Instant.ofEpochMilli(date.getTime()));
-			return;
-		}
-		if (value instanceof LocalDateTime ldt) {
-			sb.append(ldt);
-			return;
-		}
-		if (value instanceof LocalDate ld) {
-			sb.append(ld);
-			return;
-		}
-		if (value instanceof byte[] bytes) {
-			// COPY TEXT 格式下 bytea 十六进制前缀 \x 需转义反斜杠为 \\x
-			sb.append("\\\\x").append(HexFormat.of().formatHex(bytes));
-			return;
-		}
-		if (value instanceof Enum<?> enumVal) {
-			appendEscapedText(sb, enumVal.name());
-			return;
+		switch (value) {
+			case null -> {
+				sb.append(NULL_TOKEN);
+				return;
+			}
+			case Boolean boolVal -> {
+				sb.append(boolVal ? 't' : 'f');
+				return;
+			}
+			case Number numVal -> {
+				sb.append(numVal);
+				return;
+			}
+			case Instant instant -> {
+				sb.append(instant);
+				return;
+			}
+			case OffsetDateTime odt -> {
+				sb.append(odt);
+				return;
+			}
+			case ZonedDateTime zdt -> {
+				sb.append(zdt.toOffsetDateTime());
+				return;
+			}
+			case Timestamp ts -> {
+				sb.append(ts.toInstant());
+				return;
+			}
+			case java.sql.Date sqlDate -> {
+				sb.append(sqlDate.toLocalDate());
+				return;
+			}
+			case Date date -> {
+				sb.append(Instant.ofEpochMilli(date.getTime()));
+				return;
+			}
+			case LocalDateTime ldt -> {
+				sb.append(ldt);
+				return;
+			}
+			case LocalDate ld -> {
+				sb.append(ld);
+				return;
+			}
+			case byte[] bytes -> {
+				// COPY TEXT 格式下 bytea 十六进制前缀 \x 需转义反斜杠为 \\x
+				sb.append("\\\\x").append(HexFormat.of().formatHex(bytes));
+				return;
+			}
+			case Enum<?> enumVal -> {
+				appendEscapedText(sb, enumVal.name());
+				return;
+			}
+			default -> {
+			}
 		}
 		appendEscapedText(sb, String.valueOf(value));
 	}
@@ -183,19 +187,19 @@ public final class TimescaleDbCopyFormatter {
 		}
 
 		@Override
-		public int read() throws IOException {
-			if (!ensureBuffer()) {
+		public int read() {
+			if (ensureBuffer()) {
 				return -1;
 			}
 			return currentBytes[byteOffset++] & 0xFF;
 		}
 
 		@Override
-		public int read(byte[] b, int off, int len) throws IOException {
+		public int read(byte @NonNull [] b, int off, int len) {
 			if (len == 0) {
 				return 0;
 			}
-			if (!ensureBuffer()) {
+			if (ensureBuffer()) {
 				return -1;
 			}
 			int available = currentBytes.length - byteOffset;
@@ -208,7 +212,7 @@ public final class TimescaleDbCopyFormatter {
 		private boolean ensureBuffer() {
 			while (byteOffset >= currentBytes.length) {
 				if (rowCursor >= rows.size()) {
-					return false;
+					return true;
 				}
 				charBuffer.setLength(0);
 				while (rowCursor < rows.size() && charBuffer.length() < targetChunkChars) {
@@ -217,7 +221,7 @@ public final class TimescaleDbCopyFormatter {
 				currentBytes = charBuffer.toString().getBytes(StandardCharsets.UTF_8);
 				byteOffset = 0;
 			}
-			return true;
+			return false;
 		}
 
 	}

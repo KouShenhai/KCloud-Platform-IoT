@@ -29,7 +29,6 @@ import org.laokou.common.storage.model.TableDefinition;
 import org.laokou.common.storage.model.TableType;
 import org.laokou.common.storage.util.IdentifierValidator;
 
-import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -348,7 +347,7 @@ public class TDengineDialect extends AbstractJdbcDialect {
 			ordered.add(timeCol);
 			ordered.addAll(remaining);
 		}
-		else if (metricColumns.get(0).getType() == ColumnType.TIMESTAMP) {
+		else if (metricColumns.getFirst().getType() == ColumnType.TIMESTAMP) {
 			ordered.addAll(metricColumns);
 		}
 		else {
@@ -373,38 +372,39 @@ public class TDengineDialect extends AbstractJdbcDialect {
 	}
 
 	private String formatLiteral(Object value) {
-		if (value == null) {
-			return "NULL";
-		}
-		if (value instanceof Boolean boolVal) {
-			return boolVal ? "true" : "false";
-		}
-		if (value instanceof Number numVal) {
-			return numVal.toString();
-		}
-		if (value instanceof Instant instant) {
-			return String.valueOf(instant.toEpochMilli());
-		}
-		if (value instanceof Timestamp ts) {
-			return String.valueOf(ts.getTime());
-		}
-		if (value instanceof Date date) {
-			return String.valueOf(date.getTime());
-		}
-		if (value instanceof LocalDateTime ldt) {
-			return String.valueOf(ldt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
-		}
-		if (value instanceof OffsetDateTime odt) {
-			return String.valueOf(odt.toInstant().toEpochMilli());
-		}
-		if (value instanceof ZonedDateTime zdt) {
-			return String.valueOf(zdt.toInstant().toEpochMilli());
-		}
-		if (value instanceof LocalDate ld) {
-			return String.valueOf(ld.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli());
-		}
-		if (value instanceof byte[] bytes) {
-			return "'\\x" + HexFormat.of().formatHex(bytes) + "'";
+		switch (value) {
+			case null -> {
+				return "NULL";
+			}
+			case Boolean boolVal -> {
+				return boolVal.toString();
+			}
+			case Number numVal -> {
+				return numVal.toString();
+			}
+			case Instant instant -> {
+				return String.valueOf(instant.toEpochMilli());
+			}
+			case Date date -> {
+				return String.valueOf(date.getTime());
+			}
+			case LocalDateTime ldt -> {
+				return String.valueOf(ldt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+			}
+			case OffsetDateTime odt -> {
+				return String.valueOf(odt.toInstant().toEpochMilli());
+			}
+			case ZonedDateTime zdt -> {
+				return String.valueOf(zdt.toInstant().toEpochMilli());
+			}
+			case LocalDate ld -> {
+				return String.valueOf(ld.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli());
+			}
+			case byte[] bytes -> {
+				return "'\\x" + HexFormat.of().formatHex(bytes) + "'";
+			}
+			default -> {
+			}
 		}
 		String str = String.valueOf(value).replace("\\", "\\\\").replace("'", "\\'");
 		return "'" + str + "'";

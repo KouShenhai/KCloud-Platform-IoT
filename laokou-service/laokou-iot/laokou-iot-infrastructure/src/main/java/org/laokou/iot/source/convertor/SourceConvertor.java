@@ -92,4 +92,16 @@ public final class SourceConvertor {
 			.build();
 	}
 
+	public static StorageConfig toStorageConfig(SourceDO sourceDO) {
+		return StorageConfig.builder()
+			.id(sourceDO.getId() != null ? String.valueOf(sourceDO.getId()) : null)
+			.name(sourceDO.getName())
+			.type(sourceDO.getType())
+			.endpoint(sourceDO.getEndpoint())
+			.dbName(sourceDO.getDbName())
+			.username(sourceDO.getUsername())
+			.password(sourceDO.getPassword())
+			.build();
+	}
+
 }

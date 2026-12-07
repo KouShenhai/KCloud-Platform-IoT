@@ -150,19 +150,42 @@ public class TDengineStorageClient extends JdbcStorageClient {
 	}
 
 	private int batchInsertBySql(BatchInsertRequest request, List<Map<String, Object>> rows) {
-		List<String> columns = request.resolveColumns();
+		String superTableName = request.getSuperTableName();
+		boolean hasSuperTable = superTableName != null && !superTableName.isBlank();
+		String deviceIdCol = request.getDeviceIdColumn();
+		boolean multiSubTable = hasSuperTable && deviceIdCol != null && !deviceIdCol.isBlank();
+		Map<String, Object> commonTags = request.getTagValues() != null ? request.getTagValues() : Map.of();
+		List<String> tagKeys = hasSuperTable ? new ArrayList<>(commonTags.keySet()) : List.of();
+		List<String> columns = resolveInsertColumns(request, multiSubTable ? deviceIdCol : null, tagKeys);
 		List<List<Map<String, Object>>> chunks = BatchExecutionHelper.partition(rows, request.getEffectiveBatchSize());
 		return BatchExecutionHelper.executeChunks(chunks, request.getEffectiveParallelism(), chunk -> {
-			String sql = tdengineDialect.buildMultiRowInsertSql(request.getTableName(), request.getSuperTableName(),
-					request.getTagValues(), columns, chunk);
-			try {
-				int affected = getJdbcTemplate().update(sql);
-				return affected >= 0 ? affected : chunk.size();
+			if (multiSubTable) {
+				int subTotal = 0;
+				Map<String, List<Map<String, Object>>> grouped = groupBySubTable(chunk, request.getTableName(),
+						deviceIdCol);
+				for (Map.Entry<String, List<Map<String, Object>>> entry : grouped.entrySet()) {
+					List<Map<String, Object>> subRows = entry.getValue();
+					Map<String, Object> rowTags = mergeRowTags(commonTags, tagKeys, subRows.get(0));
+					String sql = tdengineDialect.buildMultiRowInsertSql(entry.getKey(), superTableName, rowTags,
+							columns, subRows);
+					subTotal += executeSqlUpdate(sql, subRows.size());
+				}
+				return subTotal;
 			}
-			catch (DataAccessException ex) {
-				throw new BizException("B_Storage_BatchInsertFailed", "执行 TDengine 批量插入失败：" + ex.getMessage(), ex);
-			}
+			String sql = tdengineDialect.buildMultiRowInsertSql(request.getTableName(), superTableName, commonTags,
+					columns, chunk);
+			return executeSqlUpdate(sql, chunk.size());
 		});
+	}
+
+	private int executeSqlUpdate(String sql, int fallbackRows) {
+		try {
+			int affected = getJdbcTemplate().update(sql);
+			return affected >= 0 ? affected : fallbackRows;
+		}
+		catch (DataAccessException ex) {
+			throw new BizException("B_Storage_BatchInsertFailed", "执行 TDengine 批量插入失败：" + ex.getMessage(), ex);
+		}
 	}
 
 	private List<String> resolveInsertColumns(BatchInsertRequest request, String excludeDeviceIdCol,

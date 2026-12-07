@@ -107,9 +107,8 @@ public final class TDengineColumnarBinder {
 		else if (value instanceof Number numVal) {
 			taosStmt.setTagDouble(tagIdx, numVal.doubleValue());
 		}
-		else if (value instanceof Instant || value instanceof Timestamp || value instanceof Date
-				|| value instanceof LocalDateTime || value instanceof OffsetDateTime
-				|| value instanceof ZonedDateTime) {
+		else if (value instanceof Instant || value instanceof Date || value instanceof LocalDateTime
+				|| value instanceof OffsetDateTime || value instanceof ZonedDateTime) {
 			taosStmt.setTagTimestamp(tagIdx, toEpochMillis(value));
 		}
 		else if (value instanceof byte[] bytes) {
@@ -244,33 +243,37 @@ public final class TDengineColumnarBinder {
 				continue;
 			}
 			Object sample = row.get(colName);
-			if (sample == null) {
-				continue;
+			switch (sample) {
+				case null -> {
+					continue;
+				}
+				case Boolean _ -> {
+					return ColumnType.BOOLEAN;
+				}
+				case Byte _ -> {
+					return ColumnType.TINYINT;
+				}
+				case Short _ -> {
+					return ColumnType.SMALLINT;
+				}
+				case Integer _ -> {
+					return ColumnType.INT;
+				}
+				case Long _ -> {
+					return ColumnType.BIGINT;
+				}
+				case Float _ -> {
+					return ColumnType.FLOAT;
+				}
+				case Number _ -> {
+					return ColumnType.DOUBLE;
+				}
+				default -> {
+				}
 			}
-			if (sample instanceof Boolean) {
-				return ColumnType.BOOLEAN;
-			}
-			if (sample instanceof Byte) {
-				return ColumnType.TINYINT;
-			}
-			if (sample instanceof Short) {
-				return ColumnType.SMALLINT;
-			}
-			if (sample instanceof Integer) {
-				return ColumnType.INT;
-			}
-			if (sample instanceof Long) {
-				return ColumnType.BIGINT;
-			}
-			if (sample instanceof Float) {
-				return ColumnType.FLOAT;
-			}
-			if (sample instanceof Number) {
-				return ColumnType.DOUBLE;
-			}
-			if (sample instanceof Instant || sample instanceof Timestamp || sample instanceof Date
-					|| sample instanceof LocalDateTime || sample instanceof OffsetDateTime
-					|| sample instanceof ZonedDateTime || sample instanceof LocalDate) {
+			if (sample instanceof Instant || sample instanceof Date || sample instanceof LocalDateTime
+					|| sample instanceof OffsetDateTime || sample instanceof ZonedDateTime
+					|| sample instanceof LocalDate) {
 				return ColumnType.TIMESTAMP;
 			}
 			if (sample instanceof byte[]) {

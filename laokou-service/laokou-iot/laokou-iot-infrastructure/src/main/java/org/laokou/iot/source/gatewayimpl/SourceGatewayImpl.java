@@ -25,6 +25,7 @@ import org.laokou.iot.source.gateway.SourceGateway;
 import org.laokou.iot.source.gatewayimpl.database.SourceMapper;
 import org.laokou.iot.source.gatewayimpl.database.dataobject.SourceDO;
 import org.laokou.iot.source.model.SourceA;
+import org.laokou.iot.storage.ProductStorageService;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -42,11 +43,14 @@ public class SourceGatewayImpl implements SourceGateway {
 
 	private final StorageManager storageManager;
 
+	private final ProductStorageService productStorageService;
+
 	@Override
 	public void createSource(SourceA sourceA) {
 		StorageConfig config = SourceConvertor.toStorageConfig(sourceA);
 		storageManager.testConnection(config);
 		sourceMapper.insert(SourceConvertor.toDataObject(sourceA));
+		productStorageService.onSourceChanged(config.getId());
 	}
 
 	@Override
@@ -59,6 +63,7 @@ public class SourceGatewayImpl implements SourceGateway {
 		if (config.getId() != null && storageManager.contains(config.getId())) {
 			storageManager.refresh(config);
 		}
+		productStorageService.onSourceChanged(config.getId());
 	}
 
 	@Override
@@ -66,7 +71,9 @@ public class SourceGatewayImpl implements SourceGateway {
 		sourceMapper.deleteByIds(Arrays.asList(ids));
 		for (Long id : ids) {
 			if (id != null) {
-				storageManager.remove(String.valueOf(id));
+				String sourceId = String.valueOf(id);
+				storageManager.remove(sourceId);
+				productStorageService.onSourceChanged(sourceId);
 			}
 		}
 	}

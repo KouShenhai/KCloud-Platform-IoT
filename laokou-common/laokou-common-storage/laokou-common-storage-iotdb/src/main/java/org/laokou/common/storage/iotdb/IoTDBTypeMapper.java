@@ -17,16 +17,15 @@
 
 package org.laokou.common.storage.iotdb;
 
-import org.laokou.common.storage.model.ColumnRole;
-import org.laokou.common.storage.model.ColumnType;
 import org.apache.tsfile.enums.ColumnCategory;
 import org.apache.tsfile.enums.TSDataType;
 import org.apache.tsfile.file.metadata.enums.CompressionType;
 import org.apache.tsfile.file.metadata.enums.TSEncoding;
+import org.laokou.common.storage.model.ColumnRole;
+import org.laokou.common.storage.model.ColumnType;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -117,7 +116,7 @@ public final class IoTDBTypeMapper {
 		if (sampleValue instanceof Double || sampleValue instanceof BigDecimal) {
 			return TSDataType.DOUBLE;
 		}
-		if (sampleValue instanceof Instant || sampleValue instanceof Timestamp || sampleValue instanceof LocalDateTime
+		if (sampleValue instanceof Instant || sampleValue instanceof LocalDateTime
 				|| sampleValue instanceof OffsetDateTime || sampleValue instanceof ZonedDateTime
 				|| sampleValue instanceof Date) {
 			return TSDataType.TIMESTAMP;
@@ -132,32 +131,33 @@ public final class IoTDBTypeMapper {
 	}
 
 	public static long toEpochMillis(Object value, long fallbackMillis) {
-		if (value == null) {
-			return fallbackMillis;
-		}
-		if (value instanceof Number numVal) {
-			return numVal.longValue();
-		}
-		if (value instanceof Instant instant) {
-			return instant.toEpochMilli();
-		}
-		if (value instanceof Timestamp ts) {
-			return ts.getTime();
-		}
-		if (value instanceof Date date) {
-			return date.getTime();
-		}
-		if (value instanceof LocalDateTime ldt) {
-			return ldt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
-		}
-		if (value instanceof OffsetDateTime odt) {
-			return odt.toInstant().toEpochMilli();
-		}
-		if (value instanceof ZonedDateTime zdt) {
-			return zdt.toInstant().toEpochMilli();
-		}
-		if (value instanceof LocalDate ld) {
-			return ld.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
+		switch (value) {
+			case null -> {
+				return fallbackMillis;
+			}
+			case Number numVal -> {
+				return numVal.longValue();
+			}
+			case Instant instant -> {
+				return instant.toEpochMilli();
+			}
+			case Date date -> {
+				return date.getTime();
+			}
+			case LocalDateTime ldt -> {
+				return ldt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+			}
+			case OffsetDateTime odt -> {
+				return odt.toInstant().toEpochMilli();
+			}
+			case ZonedDateTime zdt -> {
+				return zdt.toInstant().toEpochMilli();
+			}
+			case LocalDate ld -> {
+				return ld.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
+			}
+			default -> {
+			}
 		}
 		try {
 			return Long.parseLong(String.valueOf(value).trim());

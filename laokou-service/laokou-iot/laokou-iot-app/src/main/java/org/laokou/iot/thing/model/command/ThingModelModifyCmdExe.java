@@ -22,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.domain.annotation.CommandLog;
 import org.laokou.common.mybatisplus.util.TransactionalUtils;
 import org.laokou.common.tenant.constant.DSConstants;
+import org.laokou.iot.storage.ProductStorageService;
 import org.laokou.iot.thing.model.ability.ThingModelDomainService;
 import org.laokou.iot.thing.model.convertor.ThingModelConvertor;
 import org.laokou.iot.thing.model.dto.ThingModelModifyCmd;
@@ -44,6 +45,8 @@ public class ThingModelModifyCmdExe {
 
 	private final TransactionalUtils transactionalUtils;
 
+	private final ProductStorageService productStorageService;
+
 	@CommandLog
 	public void executeVoid(ThingModelModifyCmd cmd) throws Exception {
 		ThingModelA thingModelA = ThingModelDomainFactory.createThingModelA()
@@ -53,6 +56,7 @@ public class ThingModelModifyCmdExe {
 			thingModelA.checkThingModelParam();
 			thingModelDomainService.updateThingModel(thingModelA);
 		}, "更新物模型");
+		productStorageService.onThingModelChanged();
 	}
 
 }

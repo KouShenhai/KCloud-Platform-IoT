@@ -25,6 +25,7 @@ import org.laokou.iot.device.gatewayimpl.database.DevicePropertyMapper;
 import org.laokou.iot.device.gatewayimpl.database.dataobject.DeviceDO;
 import org.laokou.iot.device.model.DeviceA;
 import org.laokou.iot.device.model.DevicePropertyA;
+import org.laokou.iot.storage.ProductStorageMetadataCache;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -43,9 +44,13 @@ public class DeviceGatewayImpl implements DeviceGateway {
 
 	private final DevicePropertyMapper devicePropertyMapper;
 
+	private final ProductStorageMetadataCache metadataCache;
+
 	@Override
 	public void createDevice(DeviceA deviceA) {
-		deviceMapper.insert(DeviceConvertor.toDataObject(deviceA));
+		DeviceDO deviceDO = DeviceConvertor.toDataObject(deviceA);
+		deviceMapper.insert(deviceDO);
+		metadataCache.evictDevice(deviceDO.getSn());
 	}
 
 	@Override
@@ -53,11 +58,13 @@ public class DeviceGatewayImpl implements DeviceGateway {
 		DeviceDO deviceDO = DeviceConvertor.toDataObject(deviceA);
 		deviceDO.setVersion(deviceMapper.selectVersion(deviceA.getId()));
 		deviceMapper.updateById(deviceDO);
+		metadataCache.evictAllDevices();
 	}
 
 	@Override
 	public void deleteDevice(Long[] ids) {
 		deviceMapper.deleteByIds(Arrays.asList(ids));
+		metadataCache.evictAllDevices();
 	}
 
 	@Override

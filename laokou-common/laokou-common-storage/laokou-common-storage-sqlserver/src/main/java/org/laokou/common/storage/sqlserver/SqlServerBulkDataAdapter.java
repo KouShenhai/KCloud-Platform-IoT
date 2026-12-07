@@ -208,9 +208,8 @@ public final class SqlServerBulkDataAdapter implements ISQLServerBulkData {
 		else if (sample instanceof LocalDate || sample instanceof Date) {
 			columnTypes[index] = Types.DATE;
 		}
-		else if (sample instanceof Instant || sample instanceof Timestamp || sample instanceof LocalDateTime
-				|| sample instanceof OffsetDateTime || sample instanceof ZonedDateTime
-				|| sample instanceof java.util.Date) {
+		else if (sample instanceof Instant || sample instanceof LocalDateTime || sample instanceof OffsetDateTime
+				|| sample instanceof ZonedDateTime || sample instanceof java.util.Date) {
 			columnTypes[index] = Types.TIMESTAMP;
 			precisions[index] = 27;
 			scales[index] = 3;
@@ -226,31 +225,18 @@ public final class SqlServerBulkDataAdapter implements ISQLServerBulkData {
 	}
 
 	private Object convertBulkValue(Object value) {
-		if (value == null) {
-			return null;
-		}
-		if (value instanceof Instant instant) {
-			return Timestamp.from(instant);
-		}
-		if (value instanceof LocalDateTime ldt) {
-			return Timestamp.valueOf(ldt);
-		}
-		if (value instanceof LocalDate ld) {
-			return Date.valueOf(ld);
-		}
-		if (value instanceof OffsetDateTime odt) {
-			return Timestamp.from(odt.toInstant());
-		}
-		if (value instanceof ZonedDateTime zdt) {
-			return Timestamp.from(zdt.toInstant());
-		}
-		if (value instanceof java.util.Date date && !(value instanceof Date) && !(value instanceof Timestamp)) {
-			return new Timestamp(date.getTime());
-		}
-		if (value instanceof Enum<?> enumVal) {
-			return enumVal.name();
-		}
-		return value;
+		return switch (value) {
+			case null -> null;
+			case Instant instant -> Timestamp.from(instant);
+			case LocalDateTime ldt -> Timestamp.valueOf(ldt);
+			case LocalDate ld -> Date.valueOf(ld);
+			case OffsetDateTime odt -> Timestamp.from(odt.toInstant());
+			case ZonedDateTime zdt -> Timestamp.from(zdt.toInstant());
+			case java.util.Date date when !(value instanceof Date) && !(value instanceof Timestamp) ->
+				new Timestamp(date.getTime());
+			case Enum<?> enumVal -> enumVal.name();
+			default -> value;
+		};
 	}
 
 	private Object findFirstNonNull(List<Map<String, Object>> rowList, String colName) {
