@@ -17,7 +17,7 @@
 
 package org.laokou.iot.source.convertor;
 
-import org.laokou.common.storage.model.valueobject.SourceV;
+import org.laokou.common.storage.model.StorageConfig;
 import org.laokou.iot.source.dto.clientobject.SourceCO;
 import org.laokou.iot.source.factory.SourceDomainFactory;
 import org.laokou.iot.source.gatewayimpl.database.dataobject.SourceDO;
@@ -79,9 +79,29 @@ public final class SourceConvertor {
 			.build();
 	}
 
-	public static SourceV toValueObject(SourceA sourceA) {
-		return new SourceV(sourceA.getSourceE().getEndpoint(), sourceA.getSourceE().getDbName(),
-				sourceA.getSourceE().getUsername(), sourceA.getSourceE().getPassword());
+	public static StorageConfig toStorageConfig(SourceA sourceA) {
+		SourceE sourceE = sourceA.getSourceE();
+		return StorageConfig.builder()
+			.id(sourceA.getId() != null ? String.valueOf(sourceA.getId()) : null)
+			.name(sourceE.getName())
+			.type(sourceE.getType())
+			.endpoint(sourceE.getEndpoint())
+			.dbName(sourceE.getDbName())
+			.username(sourceE.getUsername())
+			.password(sourceE.getPassword())
+			.build();
+	}
+
+	public static StorageConfig toStorageConfig(SourceDO sourceDO) {
+		return StorageConfig.builder()
+			.id(sourceDO.getId() != null ? String.valueOf(sourceDO.getId()) : null)
+			.name(sourceDO.getName())
+			.type(sourceDO.getType())
+			.endpoint(sourceDO.getEndpoint())
+			.dbName(sourceDO.getDbName())
+			.username(sourceDO.getUsername())
+			.password(sourceDO.getPassword())
+			.build();
 	}
 
 }

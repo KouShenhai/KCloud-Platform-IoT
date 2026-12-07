@@ -149,7 +149,7 @@
     <!-- netty版本 -->
     <netty.version>4.2.21.Final</netty.version>
     <!-- grpc版本 -->
-    <grpc.version>1.85.1</grpc.version>
+    <grpc.version>1.86.0</grpc.version>
     <!-- jackson版本 -->
     <jackson.version>3.3.0</jackson.version>
     <!-- okhttp版本 -->
@@ -169,7 +169,7 @@
     <!-- jsoup版本 -->
     <jsoup.version>1.24.1</jsoup.version>
     <!-- jasypt版本 -->
-    <jasypt.version>3.0.5</jasypt.version>
+    <jasypt.version>6.0.0</jasypt.version>
     <!-- easy-captcha版本 -->
     <easy-captcha.version>1.6.2</easy-captcha.version>
     <!-- guava版本 -->
@@ -208,6 +208,8 @@
     <mockito.version>5.25.0</mockito.version>
     <!-- taos-jdbcdriver版本 -->
     <taos-jdbcdriver.version>3.10.0</taos-jdbcdriver.version>
+    <!-- iotdb-session版本 -->
+    <iotdb-session.version>2.0.12</iotdb-session.version>
     <!-- fory版本 -->
     <fory.version>1.7.8</fory.version>
     <!-- browscap-java版本 -->
@@ -543,6 +545,11 @@
         <groupId>com.taosdata.jdbc</groupId>
         <artifactId>taos-jdbcdriver</artifactId>
         <version>${taos-jdbcdriver.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.iotdb</groupId>
+        <artifactId>iotdb-session</artifactId>
+        <version>${iotdb-session.version}</version>
       </dependency>
       <dependency>
         <groupId>org.postgresql</groupId>

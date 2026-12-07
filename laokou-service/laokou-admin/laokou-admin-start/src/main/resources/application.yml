@@ -17,6 +17,8 @@
 jasypt:
   encryptor:
     password: ${SECRET_KEY:laokou}
+    key-obtention-iterations: 1000
+
 server:
   port: ${SERVER_PORT:9990}
   compression:

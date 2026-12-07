@@ -18,14 +18,14 @@
 package org.laokou.iot.source.gatewayimpl;
 
 import lombok.RequiredArgsConstructor;
-import org.laokou.common.storage.DataSource;
-import org.laokou.common.storage.model.enums.StoragePolicy;
-import org.laokou.common.storage.model.valueobject.SourceV;
+import org.laokou.common.storage.StorageManager;
+import org.laokou.common.storage.model.StorageConfig;
 import org.laokou.iot.source.convertor.SourceConvertor;
 import org.laokou.iot.source.gateway.SourceGateway;
 import org.laokou.iot.source.gatewayimpl.database.SourceMapper;
 import org.laokou.iot.source.gatewayimpl.database.dataobject.SourceDO;
 import org.laokou.iot.source.model.SourceA;
+import org.laokou.iot.storage.ProductStorageService;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -41,30 +41,41 @@ public class SourceGatewayImpl implements SourceGateway {
 
 	private final SourceMapper sourceMapper;
 
+	private final StorageManager storageManager;
+
+	private final ProductStorageService productStorageService;
+
 	@Override
 	public void createSource(SourceA sourceA) {
-		verifyConnection(sourceA);
+		StorageConfig config = SourceConvertor.toStorageConfig(sourceA);
+		storageManager.testConnection(config);
 		sourceMapper.insert(SourceConvertor.toDataObject(sourceA));
+		productStorageService.onSourceChanged(config.getId());
 	}
 
 	@Override
 	public void updateSource(SourceA sourceA) {
-		verifyConnection(sourceA);
+		StorageConfig config = SourceConvertor.toStorageConfig(sourceA);
+		storageManager.testConnection(config);
 		SourceDO sourceDO = SourceConvertor.toDataObject(sourceA);
 		sourceDO.setVersion(sourceMapper.selectVersion(sourceA.getId()));
 		sourceMapper.updateById(sourceDO);
+		if (config.getId() != null && storageManager.contains(config.getId())) {
+			storageManager.refresh(config);
+		}
+		productStorageService.onSourceChanged(config.getId());
 	}
 
 	@Override
 	public void deleteSource(Long[] ids) {
 		sourceMapper.deleteByIds(Arrays.asList(ids));
-	}
-
-	private void verifyConnection(SourceA sourceA) {
-		SourceV sourceV = SourceConvertor.toValueObject(sourceA);
-		StoragePolicy storagePolicy = StoragePolicy.getByCode(sourceA.getSourceE().getType());
-		DataSource dataSource = storagePolicy.toDataSource(sourceV);
-		dataSource.test();
+		for (Long id : ids) {
+			if (id != null) {
+				String sourceId = String.valueOf(id);
+				storageManager.remove(sourceId);
+				productStorageService.onSourceChanged(sourceId);
+			}
+		}
 	}
 
 }
