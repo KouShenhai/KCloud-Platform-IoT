@@ -98,7 +98,7 @@ public class ProductStorageMetadataCache {
 				continue;
 			}
 			Optional<DeviceMeta> cached = deviceBySnCache.getIfPresent(sn);
-			if (cached != null) {
+			if ( cached != null && cached.isPresent()) {
 				cached.ifPresent(meta -> result.put(sn, meta));
 			}
 			else {
@@ -141,7 +141,7 @@ public class ProductStorageMetadataCache {
 			return Optional.empty();
 		}
 		Optional<ProductSchemaMeta> cached = productSchemaCache.get(productId, this::loadProductSchema);
-		return cached != null ? cached : Optional.empty();
+		return cached != null && cached.isPresent() ? cached : Optional.empty();
 	}
 
 	/**

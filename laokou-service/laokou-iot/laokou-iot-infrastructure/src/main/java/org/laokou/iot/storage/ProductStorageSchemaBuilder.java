@@ -81,7 +81,7 @@ public final class ProductStorageSchemaBuilder {
 	 * 产品表 / TDengine 超级表统一命名规范.
 	 */
 	public static String productTableName(Long productId) {
-		return "iot_product_" + productId;
+		return "p_" + productId;
 	}
 
 	/**
@@ -482,7 +482,7 @@ public final class ProductStorageSchemaBuilder {
 		}
 		try {
 			int parsed = Integer.parseInt(String.valueOf(lenObj).trim());
-			return Math.max(1, Math.min(10000, parsed));
+			return Math.clamp(parsed, 1, 10000);
 		}
 		catch (NumberFormatException ex) {
 			return DEFAULT_TEXT_LENGTH;
