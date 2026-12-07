@@ -71,6 +71,7 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 		Map<string, BoundThingModelItem>
 	>(new Map());
 	const [dataUnitOptions, setDataUnitOptions] = useState<DictOption[]>([]);
+	const [numberPrecisions, setNumberPrecisions] = useState<DictOption[]>([]);
 	const dictLoadedRef = useRef(false);
 
 	useEffect(() => {
@@ -81,18 +82,26 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 		actionRef.current?.reloadAndRest?.();
 		if (!dictLoadedRef.current) {
 			dictLoadedRef.current = true;
-			listDictItem({ dictCode: 'thing_model_data_unit' })
-				.then((res) => {
-					setDataUnitOptions(
-						(res?.data || []).map((item: any) => ({
-							label: item.name,
-							value: item.code,
-						})),
-					);
-				})
-				.catch(console.log);
+			getDataUnit().catch(console.log)
+			getNumberPrecision().catch(console.log)
 		}
 	}, [open]);
+
+	const getNumberPrecision = async () => {
+		const  res = await listDictItem({dictCode: 'thing_model_number_precision'});
+		setNumberPrecisions(res?.data?.map((item: any) => ({
+			label: item.name,
+			value: item.code
+		})))
+	}
+
+	const getDataUnit = async () => {
+		const  res = await listDictItem({dictCode: 'thing_model_data_unit'});
+		setDataUnitOptions(res?.data?.map((item: any) => ({
+			label: item.name,
+			value: item.code
+		})))
+	}
 
 	const dataUnitMap = useMemo(() => {
 		const map = new Map<string, string>();
@@ -101,6 +110,14 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 		});
 		return map;
 	}, [dataUnitOptions]);
+
+	const numberPrecisionMap = useMemo(() => {
+		const map = new Map<string, string>();
+		numberPrecisions.forEach((opt) => {
+			map.set(opt.value, opt.label);
+		});
+		return map;
+	}, [numberPrecisions]);
 
 	const selectedRowKeys = useMemo(
 		() => Array.from(selectedMap.values()).map((item) => item.id),
@@ -161,6 +178,16 @@ export const ThingModelSelectModal: React.FC<ThingModelSelectModalProps> = ({
 						{t('iot.thingModel.unit')}：
 						<span style={{ color: '#fd5251' }}>
 							{dataUnitMap.get(String(data.unit)) || data.unit}
+						</span>
+					</div>,
+				);
+			}
+			if (hasSpecValue(data?.precision)) {
+				lines.push(
+					<div key="unit" style={{ fontSize: 12 }}>
+						精度：
+						<span style={{ color: '#fd5251' }}>
+							{numberPrecisionMap.get(String(data.precision)) || data.precision}
 						</span>
 					</div>,
 				);

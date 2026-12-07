@@ -27,6 +27,7 @@ interface ThingModelDrawerProps {
 	dataTypeOptions: any[]
 	dataUnitOptions: any[]
 	dataStepOptions: any[]
+	numberPrecisions: any[]
 }
 
 type TableColumns = {
@@ -55,6 +56,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 	  setRequestId,
 	  dataTypeOptions,
 	  dataUnitOptions,
+	  numberPrecisions,
 	  dataStepOptions,
   }) => {
 	const intl = useIntl();
@@ -100,7 +102,8 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 					min: value?.min,
 					max: value?.max,
 					step: value?.step,
-					unit: value?.unit
+					unit: value?.unit,
+					precision: value?.precision,
 				};
 			case 'enum': {
 				return {
@@ -308,7 +311,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 
 			{dataType === 'int' && (
 				<Row gutter={24}>
-					<Col span={6}>
+					<Col span={5}>
 						<ProFormNumber
 							disabled={loading || dataSource.id !== undefined}
 							readonly={readOnly}
@@ -317,7 +320,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							type="int"
 							precision={0} />
 					</Col>
-					<Col span={6}>
+					<Col span={5}>
 						<ProFormNumber
 							disabled={loading || dataSource.id !== undefined}
 							readonly={readOnly}
@@ -326,7 +329,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							type="int"
 							precision={0} />
 					</Col>
-					<Col span={6}>
+					<Col span={5}>
 						<ProFormSelect
 							disabled={loading || dataSource.id !== undefined}
 							readonly={readOnly}
@@ -335,7 +338,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							options={dataStepOptions}
 						/>
 					</Col>
-					<Col span={6}>
+					<Col span={5}>
 						<ProFormSelect
 							disabled={loading || dataSource.id !== undefined}
 							readonly={readOnly}
@@ -344,12 +347,28 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							options={dataUnitOptions}
 						/>
 					</Col>
+					<Col span={4}>
+						<ProFormSelect
+							disabled={loading || dataSource.id !== undefined}
+							readonly={readOnly}
+							name="precision"
+							label="精度"
+							initialValue="standard"
+							options={numberPrecisions}
+							rules={[
+								{
+									required: true,
+									message: "请选择精度",
+								}
+							]}
+						/>
+					</Col>
 				</Row>
 			)}
 
 			{dataType === 'long' && (
 				<Row gutter={24}>
-					<Col span={6}>
+					<Col span={5}>
 						<ProFormNumber
 							disabled={loading || dataSource.id !== undefined}
 							readonly={readOnly}
@@ -358,7 +377,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							type="long"
 							precision={0} />
 					</Col>
-					<Col span={6}>
+					<Col span={5}>
 						<ProFormNumber
 							disabled={loading || dataSource.id !== undefined}
 							readonly={readOnly}
@@ -367,7 +386,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							type="long"
 							precision={0} />
 					</Col>
-					<Col span={6}>
+					<Col span={5}>
 						<ProFormSelect
 							disabled={loading || dataSource.id !== undefined}
 							readonly={readOnly}
@@ -376,13 +395,29 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							options={dataStepOptions}
 						/>
 					</Col>
-					<Col span={6}>
+					<Col span={5}>
 						<ProFormSelect
 							disabled={loading || dataSource.id !== undefined}
 							readonly={readOnly}
 							name="unit"
 							label="单位"
 							options={dataUnitOptions}
+						/>
+					</Col>
+					<Col span={4}>
+						<ProFormSelect
+							disabled={loading || dataSource.id !== undefined}
+							readonly={readOnly}
+							name="precision"
+							label="精度"
+							initialValue="standard"
+							options={numberPrecisions}
+							rules={[
+								{
+									required: true,
+									message: "请选择精度",
+								}
+							]}
 						/>
 					</Col>
 				</Row>
