@@ -96,7 +96,7 @@
     </dependency>
     <dependency>
       <groupId>org.laokou</groupId>
-      <artifactId>laokou-common-storage</artifactId>
+      <artifactId>laokou-common-storage-core</artifactId>
       <version>${revision}</version>
     </dependency>
     <dependency>
