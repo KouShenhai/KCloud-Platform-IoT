@@ -55,6 +55,15 @@ public enum StoragePolicy {
 		}
 	},
 
+	TABLE_MODEL("table_model", "Table model") {
+		@Override
+		public DataSource toDataSource(SourceV sourceV) {
+			IoTDBConfig config = new IoTDBConfig(sourceV.endpoint(), sourceV.username(), sourceV.password(),
+					sourceV.dbName(), IoTDBConfig.Model.TABLE);
+			return new IoTDB(config);
+		}
+	},
+
 	INFLUXDB("influxdb", "InfluxDB") {
 		@Override
 		public DataSource toDataSource(SourceV sourceV) {

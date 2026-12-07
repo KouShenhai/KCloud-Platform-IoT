@@ -35,14 +35,23 @@ public class IoTDBConfig extends Config {
 	private static final Pattern DATABASE_PATTERN = Pattern
 		.compile("[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*");
 
+	private static final Pattern TABLE_DATABASE_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
+
 	private final String jdbcUrl;
 
 	private final String databasePath;
 
+	private final Model model;
+
 	public IoTDBConfig(String endpoint, String username, String password, String dbName) {
+		this(endpoint, username, password, dbName, Model.TREE);
+	}
+
+	public IoTDBConfig(String endpoint, String username, String password, String dbName, Model model) {
 		super(normalizeEndpoint(endpoint), requireValue(username, "username"), requireValue(password, "password"),
-				normalizeDatabaseName(dbName));
-		this.jdbcUrl = "jdbc:iotdb://" + getEndpoint() + "/";
+				normalizeDatabaseName(dbName, model));
+		this.model = model == null ? Model.TREE : model;
+		this.jdbcUrl = "jdbc:iotdb://" + getEndpoint() + (this.model == Model.TABLE ? "?sql_dialect=table" : "/");
 		this.databasePath = "root." + getDbName();
 	}
 
@@ -52,6 +61,18 @@ public class IoTDBConfig extends Config {
 
 	public String getDatabasePath() {
 		return databasePath;
+	}
+
+	public Model getModel() {
+		return model;
+	}
+
+	public enum Model {
+
+		TREE,
+
+		TABLE
+
 	}
 
 	private static String normalizeEndpoint(String endpoint) {
@@ -70,13 +91,14 @@ public class IoTDBConfig extends Config {
 		return matcher.group("host") + ":" + portNumber;
 	}
 
-	private static String normalizeDatabaseName(String dbName) {
+	private static String normalizeDatabaseName(String dbName, Model model) {
 		String value = requireValue(dbName, "database name");
 		if (value.startsWith("root.")) {
 			value = value.substring("root.".length());
 		}
-		if (!DATABASE_PATTERN.matcher(value).matches()) {
-			throw new IllegalArgumentException("IoTDB database name must contain valid path nodes");
+		Pattern pattern = model == Model.TABLE ? TABLE_DATABASE_PATTERN : DATABASE_PATTERN;
+		if (!pattern.matcher(value).matches()) {
+			throw new IllegalArgumentException("IoTDB database name is invalid for the selected model");
 		}
 		return value;
 	}

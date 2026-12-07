@@ -38,6 +38,18 @@ public class Table {
 
 		private String type;
 
+		private Role role = Role.FIELD;
+
+		public enum Role {
+
+			TAG,
+
+			ATTRIBUTE,
+
+			FIELD
+
+		}
+
 	}
 
 }

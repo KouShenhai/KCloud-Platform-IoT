@@ -29,6 +29,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -42,6 +43,17 @@ class IoTDBTest {
 
 		Assertions.assertThat(config.getJdbcUrl()).isEqualTo("jdbc:iotdb://localhost:6667/");
 		Assertions.assertThat(config.getDatabasePath()).isEqualTo("root.factory.line1");
+		Assertions.assertThat(config.getModel()).isEqualTo(IoTDBConfig.Model.TREE);
+	}
+
+	@Test
+	void shouldConfigureTableModelWithoutChangingTheDefault() {
+		IoTDBConfig config = new IoTDBConfig("localhost", "root", "secret", "factory", IoTDBConfig.Model.TABLE);
+
+		Assertions.assertThat(config.getJdbcUrl()).isEqualTo("jdbc:iotdb://localhost:6667?sql_dialect=table");
+		Assertions.assertThat(config.getModel()).isEqualTo(IoTDBConfig.Model.TABLE);
+		Assertions.assertThat(new Table.Column().getRole()).isEqualTo(Table.Column.Role.FIELD);
+		Assertions.assertThat(StoragePolicy.getByCode("table_model")).isEqualTo(StoragePolicy.TABLE_MODEL);
 	}
 
 	@Test
@@ -51,6 +63,10 @@ class IoTDBTest {
 		Assertions.assertThatThrownBy(() -> new IoTDBConfig("localhost:6667?user=root", "root", "secret", "factory"))
 			.isInstanceOf(IllegalArgumentException.class);
 		Assertions.assertThatThrownBy(() -> new IoTDBConfig("localhost", "root", "secret", "factory;DROP"))
+			.isInstanceOf(IllegalArgumentException.class);
+		Assertions
+			.assertThatThrownBy(
+					() -> new IoTDBConfig("localhost", "root", "secret", "root.factory.line1", IoTDBConfig.Model.TABLE))
 			.isInstanceOf(IllegalArgumentException.class);
 	}
 
@@ -73,6 +89,152 @@ class IoTDBTest {
 			.contains(
 					"CREATE TIMESERIES root.factory.line_1.sensor_2.temperature WITH DATATYPE=FLOAT, ENCODING=GORILLA")
 			.contains("CREATE TIMESERIES root.factory.line_1.sensor_2.online WITH DATATYPE=BOOLEAN, ENCODING=RLE");
+	}
+
+	@Test
+	void shouldBuildIdempotentTableSchemaStatementsWithColumnRoles() {
+		IoTDBConfig config = new IoTDBConfig("localhost", "root", "secret", "factory", IoTDBConfig.Model.TABLE);
+		Table.Column region = new Table.Column();
+		region.setName("region");
+		region.setRole(Table.Column.Role.TAG);
+		Table.Column model = new Table.Column();
+		model.setName("model");
+		model.setRole(Table.Column.Role.ATTRIBUTE);
+		Table.Column temperature = new Table.Column();
+		temperature.setName("temperature");
+		temperature.setType("float");
+		Table.Column online = new Table.Column();
+		online.setName("online");
+		online.setType("boolean");
+		Table.Column description = new Table.Column();
+		description.setName("description");
+		description.setType("text");
+		Table table = new Table();
+		table.setName("sensor_reading");
+		table.setColumns(Set.of(region, model, temperature, online, description));
+
+		List<String> statements = IoTDB.buildTableModelStatements(config, table);
+
+		Assertions.assertThat(statements)
+			.hasSize(7)
+			.contains("CREATE DATABASE IF NOT EXISTS factory")
+			.noneMatch(sql -> sql.contains(" TIME") || sql.contains("time "))
+			.anyMatch(sql -> sql.startsWith("CREATE TABLE IF NOT EXISTS factory.sensor_reading ("))
+			.anyMatch(sql -> sql
+				.equals("ALTER TABLE IF EXISTS factory.sensor_reading ADD COLUMN IF NOT EXISTS region STRING TAG"))
+			.anyMatch(sql -> sql
+				.equals("ALTER TABLE IF EXISTS factory.sensor_reading ADD COLUMN IF NOT EXISTS model STRING ATTRIBUTE"))
+			.anyMatch(sql -> sql.equals(
+					"ALTER TABLE IF EXISTS factory.sensor_reading ADD COLUMN IF NOT EXISTS temperature FLOAT FIELD"))
+			.anyMatch(sql -> sql
+				.equals("ALTER TABLE IF EXISTS factory.sensor_reading ADD COLUMN IF NOT EXISTS online BOOLEAN FIELD"));
+		Assertions.assertThat(statements)
+			.anyMatch(sql -> sql.equals(
+					"ALTER TABLE IF EXISTS factory.sensor_reading ADD COLUMN IF NOT EXISTS description STRING FIELD"));
+	}
+
+	@Test
+	void shouldRejectInvalidTableModelColumns() {
+		IoTDBConfig config = new IoTDBConfig("localhost", "root", "secret", "factory", IoTDBConfig.Model.TABLE);
+		Table.Column time = new Table.Column();
+		time.setName("time");
+		time.setType("timestamp");
+		Table tableWithTime = new Table();
+		tableWithTime.setName("sensor_reading");
+		tableWithTime.setColumns(Set.of(time));
+
+		Assertions.assertThatThrownBy(() -> IoTDB.buildTableModelStatements(config, tableWithTime))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("implicit");
+
+		Table.Column invalidTag = new Table.Column();
+		invalidTag.setName("site_id");
+		invalidTag.setType("int");
+		invalidTag.setRole(Table.Column.Role.TAG);
+		Table tableWithInvalidTag = new Table();
+		tableWithInvalidTag.setName("sensor_reading");
+		tableWithInvalidTag.setColumns(Set.of(invalidTag));
+
+		Assertions.assertThatThrownBy(() -> IoTDB.buildTableModelStatements(config, tableWithInvalidTag))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("STRING");
+
+		Table.Column invalidAttribute = new Table.Column();
+		invalidAttribute.setName("site_id");
+		invalidAttribute.setType("int");
+		invalidAttribute.setRole(Table.Column.Role.ATTRIBUTE);
+		Table tableWithInvalidAttribute = new Table();
+		tableWithInvalidAttribute.setName("sensor_reading");
+		tableWithInvalidAttribute.setColumns(Set.of(invalidAttribute));
+
+		Assertions.assertThatThrownBy(() -> IoTDB.buildTableModelStatements(config, tableWithInvalidAttribute))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("STRING");
+	}
+
+	@Test
+	void shouldRejectMissingFieldTypesAndDuplicateColumnNames() {
+		IoTDBConfig config = new IoTDBConfig("localhost", "root", "secret", "factory", IoTDBConfig.Model.TABLE);
+		Table.Column field = new Table.Column();
+		field.setName("temperature");
+		Table tableWithoutFieldType = new Table();
+		tableWithoutFieldType.setName("sensor_reading");
+		tableWithoutFieldType.setColumns(Set.of(field));
+
+		Assertions.assertThatThrownBy(() -> IoTDB.buildTableModelStatements(config, tableWithoutFieldType))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("FIELD columns require");
+
+		Table.Column tag = new Table.Column();
+		tag.setName("region");
+		tag.setRole(Table.Column.Role.TAG);
+		Table.Column attribute = new Table.Column();
+		attribute.setName("REGION");
+		attribute.setRole(Table.Column.Role.ATTRIBUTE);
+		Table tableWithDuplicateColumns = new Table();
+		tableWithDuplicateColumns.setName("sensor_reading");
+		tableWithDuplicateColumns.setColumns(Set.of(tag, attribute));
+
+		Assertions.assertThatThrownBy(() -> IoTDB.buildTableModelStatements(config, tableWithDuplicateColumns))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("unique");
+	}
+
+	@Test
+	void shouldRejectTableIdentifiersThatCouldAlterTheDdl() {
+		IoTDBConfig config = new IoTDBConfig("localhost", "root", "secret", "factory", IoTDBConfig.Model.TABLE);
+		Table.Column column = new Table.Column();
+		column.setName("temperature;DROP TABLE sensor_reading");
+		column.setType("float");
+		Table table = new Table();
+		table.setName("sensor_reading");
+		table.setColumns(Set.of(column));
+
+		Assertions.assertThatThrownBy(() -> IoTDB.buildTableModelStatements(config, table))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("column name");
+		table.setName("sensor_reading;DROP");
+		column.setName("temperature");
+
+		Assertions.assertThatThrownBy(() -> IoTDB.buildTableModelStatements(config, table))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("table name");
+	}
+
+	@Test
+	void shouldRejectTableRolesWhenUsingTheTreeModel() {
+		IoTDBConfig config = new IoTDBConfig("localhost", "root", "secret", "factory");
+		Table.Column tag = new Table.Column();
+		tag.setName("region");
+		tag.setType("string");
+		tag.setRole(Table.Column.Role.TAG);
+		Table table = new Table();
+		table.setName("sensor_reading");
+		table.setColumns(Set.of(tag));
+
+		Assertions.assertThatThrownBy(() -> IoTDB.buildCreateStatements(config, table))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("FIELD role");
 	}
 
 	@Test
@@ -217,6 +379,7 @@ class IoTDBTest {
 		SourceV source = new SourceV("localhost", "factory", "root", "secret");
 
 		Assertions.assertThat(StoragePolicy.getByCode("iotdb").toDataSource(source)).isInstanceOf(IoTDB.class);
+		Assertions.assertThat(StoragePolicy.getByCode("table_model").toDataSource(source)).isInstanceOf(IoTDB.class);
 	}
 
 	private static String temperatureSql(String path) {

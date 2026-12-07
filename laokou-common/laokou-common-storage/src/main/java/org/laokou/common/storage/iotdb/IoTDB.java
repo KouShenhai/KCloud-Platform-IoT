@@ -32,11 +32,12 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Apache IoTDB adapter for the Tree data model.
+ * Adapter for the Tree and Table data models.
  *
  * @author laokou
  */
@@ -44,6 +45,8 @@ import java.util.regex.Pattern;
 public class IoTDB extends AbstractDataSource {
 
 	private static final Pattern PATH_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*");
+
+	private static final Pattern TABLE_IDENTIFIER_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
 	private static final int QUERY_TIMEOUT_SECONDS = 5;
 
@@ -82,15 +85,24 @@ public class IoTDB extends AbstractDataSource {
 	@Override
 	public void create(Table table) {
 		IoTDBConfig iotdbConfig = (IoTDBConfig) config;
-		List<String> statements = buildCreateStatements(iotdbConfig, table);
-		String devicePath = resolveDevicePath(iotdbConfig.getDatabasePath(), table.getName());
+		boolean tableModel = iotdbConfig.getModel() == IoTDBConfig.Model.TABLE;
+		List<String> statements = tableModel ? buildTableModelStatements(iotdbConfig, table)
+				: buildCreateStatements(iotdbConfig, table);
+		String devicePath = tableModel ? null : resolveDevicePath(iotdbConfig.getDatabasePath(), table.getName());
 		HikariDataSource dataSource = requireOpenDataSource();
 		try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
 			statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
-			ensureDatabase(statement, iotdbConfig.getDatabasePath());
-			Set<String> existingTimeseries = getTimeseriesPaths(statement, devicePath);
-			for (String sql : statements) {
-				ensureTimeseries(statement, devicePath, sql, existingTimeseries);
+			if (tableModel) {
+				for (String sql : statements) {
+					statement.execute(sql);
+				}
+			}
+			else {
+				ensureDatabase(statement, iotdbConfig.getDatabasePath());
+				Set<String> existingTimeseries = getTimeseriesPaths(statement, devicePath);
+				for (String sql : statements) {
+					ensureTimeseries(statement, devicePath, sql, existingTimeseries);
+				}
 			}
 		}
 		catch (SQLException ex) {
@@ -136,6 +148,9 @@ public class IoTDB extends AbstractDataSource {
 			if (column == null) {
 				throw new IllegalArgumentException("IoTDB measurement definition is required");
 			}
+			if (column.getRole() != null && column.getRole() != Table.Column.Role.FIELD) {
+				throw new IllegalArgumentException("Tree model columns must use the FIELD role");
+			}
 			String measurementName = validatePath(column.getName(), "measurement name");
 			if (measurementName.contains(".")) {
 				throw new IllegalArgumentException("IoTDB measurement name must be a single path node");
@@ -144,6 +159,67 @@ public class IoTDB extends AbstractDataSource {
 			statements.add(createTimeseriesSql(devicePath + "." + measurementName, type));
 		}
 		return List.copyOf(statements);
+	}
+
+	static List<String> buildTableModelStatements(IoTDBConfig config, Table table) {
+		if (table == null) {
+			throw new IllegalArgumentException("Table definition is required");
+		}
+		String databaseName = validateTableIdentifier(config.getDbName(), "database name");
+		String tableName = validateTableIdentifier(table.getName(), "table name");
+		Set<Table.Column> columns = table.getColumns();
+		if (columns == null || columns.isEmpty()) {
+			throw new IllegalArgumentException("Table must contain at least one column");
+		}
+
+		List<String> statements = new ArrayList<>(columns.size() + 2);
+		List<String> definitions = new ArrayList<>(columns.size());
+		Set<String> columnNames = new HashSet<>();
+		statements.add("CREATE DATABASE IF NOT EXISTS " + databaseName);
+		for (Table.Column column : columns) {
+			if (column == null) {
+				throw new IllegalArgumentException("Column definition is required");
+			}
+			String columnName = validateTableIdentifier(column.getName(), "column name");
+			if ("time".equalsIgnoreCase(columnName)) {
+				throw new IllegalArgumentException("The time column is implicit and must not be declared");
+			}
+			if (!columnNames.add(columnName.toLowerCase(Locale.ROOT))) {
+				throw new IllegalArgumentException("Table column names must be unique");
+			}
+			Table.Column.Role role = column.getRole() == null ? Table.Column.Role.FIELD : column.getRole();
+			String dataType = resolveTableColumnType(column.getType(), role);
+			definitions.add(columnName + " " + dataType + " " + role.name());
+			statements.add("ALTER TABLE IF EXISTS " + databaseName + "." + tableName + " ADD COLUMN IF NOT EXISTS "
+					+ columnName + " " + dataType + " " + role.name());
+		}
+		statements.add(1, "CREATE TABLE IF NOT EXISTS " + databaseName + "." + tableName + " ("
+				+ String.join(", ", definitions) + ")");
+		return List.copyOf(statements);
+	}
+
+	private static String resolveTableColumnType(String type, Table.Column.Role role) {
+		if (type == null || type.isBlank()) {
+			if (role == Table.Column.Role.TAG || role == Table.Column.Role.ATTRIBUTE) {
+				return "STRING";
+			}
+			throw new IllegalArgumentException("FIELD columns require a data type");
+		}
+		IoTDBColumnType columnType = IoTDBColumnType.fromCode(type);
+		if (role == Table.Column.Role.TAG || role == Table.Column.Role.ATTRIBUTE) {
+			if (columnType != IoTDBColumnType.STRING && columnType != IoTDBColumnType.TEXT) {
+				throw new IllegalArgumentException("TAG and ATTRIBUTE columns require the STRING type");
+			}
+			return "STRING";
+		}
+		return columnType == IoTDBColumnType.TEXT ? "STRING" : columnType.getDataType();
+	}
+
+	private static String validateTableIdentifier(String value, String name) {
+		if (value == null || !TABLE_IDENTIFIER_PATTERN.matcher(value.trim()).matches()) {
+			throw new IllegalArgumentException("Table " + name + " must be a single identifier");
+		}
+		return value.trim();
 	}
 
 	static void ensureDatabase(Statement statement, String databasePath) throws SQLException {

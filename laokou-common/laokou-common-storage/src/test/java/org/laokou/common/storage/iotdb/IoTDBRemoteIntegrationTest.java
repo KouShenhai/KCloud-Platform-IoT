@@ -37,7 +37,7 @@ class IoTDBRemoteIntegrationTest {
 		Assumptions.assumeTrue(endpoint != null && !endpoint.isBlank(), "IOTDB_TEST_ENDPOINT is not configured");
 		String username = valueOrDefault(System.getenv("IOTDB_TEST_USERNAME"), "root");
 		String password = valueOrDefault(System.getenv("IOTDB_TEST_PASSWORD"), "root");
-		String database = "dbeco19_smoke_" + Long.toUnsignedString(System.nanoTime());
+		String database = "schema_smoke_" + Long.toUnsignedString(System.nanoTime());
 		IoTDBConfig config = new IoTDBConfig(endpoint, username, password, database);
 		IoTDB dataSource = new IoTDB(config);
 		long timestamp = System.currentTimeMillis();
@@ -72,20 +72,67 @@ class IoTDBRemoteIntegrationTest {
 		}
 	}
 
+	@Test
+	void shouldCreateTableModelSchemaWriteAndReadFromRemoteIoTDB() throws Exception {
+		String endpoint = System.getenv("IOTDB_TEST_ENDPOINT");
+		Assumptions.assumeTrue(endpoint != null && !endpoint.isBlank(), "IOTDB_TEST_ENDPOINT is not configured");
+		String username = valueOrDefault(System.getenv("IOTDB_TEST_USERNAME"), "root");
+		String password = valueOrDefault(System.getenv("IOTDB_TEST_PASSWORD"), "root");
+		String database = "table_smoke_" + Long.toUnsignedString(System.nanoTime());
+		IoTDBConfig config = new IoTDBConfig(endpoint, username, password, database, IoTDBConfig.Model.TABLE);
+		IoTDB dataSource = new IoTDB(config);
+		long timestamp = System.currentTimeMillis();
+		String tablePath = config.getDbName() + ".sensor_reading";
+		try {
+			dataSource.open();
+			dataSource.test();
+			Table.Column region = new Table.Column();
+			region.setName("region");
+			region.setRole(Table.Column.Role.TAG);
+			Table.Column temperature = new Table.Column();
+			temperature.setName("temperature");
+			temperature.setType("float");
+			Table table = new Table();
+			table.setName("sensor_reading");
+			table.setColumns(Set.of(region, temperature));
+			dataSource.create(table);
+			dataSource.create(table);
+
+			try (Connection connection = DriverManager.getConnection(config.getJdbcUrl(), username, password);
+					Statement statement = connection.createStatement()) {
+				statement.execute("INSERT INTO " + tablePath + "(time, region, temperature) VALUES (" + timestamp
+						+ ", 'north', 23.5)");
+				try (ResultSet result = statement.executeQuery("SELECT region, temperature FROM " + tablePath
+						+ " WHERE region='north' AND time=" + timestamp)) {
+					Assertions.assertThat(result.next()).isTrue();
+					Assertions.assertThat(result.getString("region")).isEqualTo("north");
+					Assertions.assertThat(result.getFloat("temperature")).isEqualTo(23.5F);
+				}
+			}
+		}
+		finally {
+			dataSource.close();
+			dropDatabaseIfPresent(config, username, password);
+		}
+	}
+
 	private static void dropDatabaseIfPresent(IoTDBConfig config, String username, String password) throws Exception {
+		String databaseName = config.getModel() == IoTDBConfig.Model.TABLE ? config.getDbName()
+				: config.getDatabasePath();
 		try (Connection connection = DriverManager.getConnection(config.getJdbcUrl(), username, password);
 				Statement statement = connection.createStatement()) {
 			boolean exists = false;
 			try (ResultSet databases = statement.executeQuery("SHOW DATABASES")) {
 				while (databases.next()) {
-					if (config.getDatabasePath().equals(databases.getString("Database"))) {
+					String existingDatabase = databases.getString("Database");
+					if (existingDatabase != null && databaseName.equals(existingDatabase.trim())) {
 						exists = true;
 						break;
 					}
 				}
 			}
 			if (exists) {
-				statement.execute("DROP DATABASE " + config.getDatabasePath());
+				statement.execute("DROP DATABASE " + databaseName);
 			}
 		}
 	}
