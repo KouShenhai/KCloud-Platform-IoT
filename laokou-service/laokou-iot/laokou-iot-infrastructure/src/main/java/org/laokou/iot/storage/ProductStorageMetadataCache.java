@@ -98,7 +98,7 @@ public class ProductStorageMetadataCache {
 				continue;
 			}
 			Optional<DeviceMeta> cached = deviceBySnCache.getIfPresent(sn);
-			if ( cached != null && cached.isPresent()) {
+			if (cached != null && cached.isPresent()) {
 				cached.ifPresent(meta -> result.put(sn, meta));
 			}
 			else {

@@ -49,18 +49,19 @@ public class StorageConfig {
 
 	// @formatter:off
 	/**
-	 * 数据源类型（mysql / timescaledb / oracle / sqlserver / tdengine / iotdb / iotdb-table / iotdb-tree）.
+	 * 数据源类型（mysql / timescaledb / oracle / sqlserver / tdengine / iotdb / iotdb-table / iotdb-tree / elasticsearch / influxdb / mongodb / clickhouse / doris）.
 	 */
 	// @formatter:on
 	private String type;
 
 	/**
-	 * 连接地址（支持 host:port、多节点 host1:port1,host2:port2 或完整 JDBC URL）.
+	 * 连接地址（支持 host:port、多节点 host1:port1,host2:port2、HTTP/HTTPS URL 或完整 JDBC URL）.
 	 */
 	private String endpoint;
 
 	/**
-	 * 数据库名 / ServiceName / SID / IoTDB Database.
+	 * 数据库名 / ServiceName / SID / IoTDB Database / Elasticsearch 索引前缀 / InfluxDB Bucket（支持
+	 * org/bucket）.
 	 */
 	private String dbName;
 

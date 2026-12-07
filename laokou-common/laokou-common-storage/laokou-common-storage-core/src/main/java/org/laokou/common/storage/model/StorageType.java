@@ -42,6 +42,16 @@ public final class StorageType {
 
 	public static final String IOTDB_TREE = "iotdb-tree";
 
+	public static final String ELASTICSEARCH = "elasticsearch";
+
+	public static final String INFLUXDB = "influxdb";
+
+	public static final String MONGODB = "mongodb";
+
+	public static final String CLICKHOUSE = "clickhouse";
+
+	public static final String DORIS = "doris";
+
 	private StorageType() {
 	}
 

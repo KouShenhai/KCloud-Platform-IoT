@@ -25,6 +25,7 @@ import org.laokou.common.storage.StorageManager;
 import org.laokou.common.storage.model.AddColumnRequest;
 import org.laokou.common.storage.model.BatchInsertRequest;
 import org.laokou.common.storage.model.ColumnDefinition;
+import org.laokou.common.storage.model.ColumnRole;
 import org.laokou.common.storage.model.ColumnType;
 import org.laokou.common.storage.model.StorageConfig;
 import org.laokou.common.storage.model.StorageType;
@@ -210,6 +211,75 @@ class ProductStorageServiceTest {
 		Assertions.assertEquals(List.of("ts", "spindleTemperature"), req.getColumns());
 		Assertions.assertEquals("200", req.getRows().get(0).get(ProductStorageSchemaBuilder.SUB_TABLE_KEY));
 		Assertions.assertEquals(68, req.getRows().get(0).get("spindleTemperature"));
+	}
+
+	@Test
+	void testBuildElasticsearchAndInfluxDBSchemaAndBatchInsertRequests() {
+		ColumnDefinition tempCol = ColumnDefinition.builder().name("temperature").type(ColumnType.FLOAT).build();
+		ColumnDefinition metaCol = ColumnDefinition.builder().name("extraMeta").type(ColumnType.JSON).build();
+		ProductSchemaMeta schema = new ProductSchemaMeta(2L, "温湿度传感器", 1L, "p_2", List.of(tempCol, metaCol),
+				Set.of("temperature", "extraMeta"));
+
+		DeviceMeta dev = new DeviceMeta(300L, "TH-300", "传感器300", 2L, 1L, 1L, 1L);
+		UpReportPropertiesDeviceMessage msg = new UpReportPropertiesDeviceMessage();
+		msg.setDeviceSn("TH-300");
+		msg.setGatewaySn("KEG20000");
+		msg.setTimestamp(1700000000000L);
+		msg.setProperties(Map.of("temperature", 23.5F, "extraMeta", Map.of("unit", "C")));
+
+		// 1. Elasticsearch
+		StorageConfig esSource = StorageConfig.builder()
+			.id("es-1")
+			.type(StorageType.ELASTICSEARCH)
+			.endpoint("http://127.0.0.1:9200")
+			.dbName("iot")
+			.build();
+		TableDefinition esTable = ProductStorageSchemaBuilder.buildTableDefinition(schema, esSource);
+		Assertions.assertEquals(TableType.NORMAL, esTable.getTableType());
+		Assertions.assertEquals("p_2", esTable.getName());
+		BatchInsertRequest esReq = ProductStorageSchemaBuilder.buildBatchInsertRequest(schema, esSource, List.of(msg),
+				Map.of("TH-300", dev));
+		Assertions.assertEquals("p_2", esReq.getTableName());
+		Assertions.assertEquals("ts", esReq.getTimeColumn());
+		Assertions.assertEquals(1, esReq.getRows().size());
+		Assertions.assertEquals("{\"unit\":\"C\"}", esReq.getRows().get(0).get("extraMeta"));
+
+		// 2. InfluxDB
+		StorageConfig influxSource = StorageConfig.builder()
+			.id("influx-1")
+			.type(StorageType.INFLUXDB)
+			.endpoint("http://127.0.0.1:8086")
+			.dbName("laokou/iot")
+			.build();
+		TableDefinition influxTable = ProductStorageSchemaBuilder.buildTableDefinition(schema, influxSource);
+		Assertions.assertEquals(TableType.NORMAL, influxTable.getTableType());
+		Assertions.assertEquals(4, influxTable.getTags().size());
+		BatchInsertRequest influxReq = ProductStorageSchemaBuilder.buildBatchInsertRequest(schema, influxSource,
+				List.of(msg), Map.of("TH-300", dev));
+		Assertions.assertEquals("p_2", influxReq.getTableName());
+		Assertions.assertEquals("ts", influxReq.getTimeColumn());
+		Assertions.assertEquals(ColumnRole.TIME, influxReq.getColumnDefinitions().get(0).getEffectiveRole());
+		Assertions.assertEquals(ColumnRole.TAG, influxReq.getColumnDefinitions().get(1).getEffectiveRole());
+		Assertions.assertEquals(23.5F, influxReq.getRows().get(0).get("temperature"));
+
+		// 3. MongoDB / ClickHouse / Doris
+		for (String type : List.of(StorageType.MONGODB, StorageType.CLICKHOUSE, StorageType.DORIS)) {
+			StorageConfig cfg = StorageConfig.builder()
+				.id(type + "-1")
+				.type(type)
+				.endpoint("127.0.0.1:9000")
+				.dbName("iot")
+				.build();
+			TableDefinition tableDef = ProductStorageSchemaBuilder.buildTableDefinition(schema, cfg);
+			Assertions.assertEquals(TableType.NORMAL, tableDef.getTableType());
+			Assertions.assertEquals("ts", tableDef.getTimeColumn());
+			Assertions.assertEquals(4, tableDef.getTags().size());
+			BatchInsertRequest insertReq = ProductStorageSchemaBuilder.buildBatchInsertRequest(schema, cfg,
+					List.of(msg), Map.of("TH-300", dev));
+			Assertions.assertEquals("p_2", insertReq.getTableName());
+			Assertions.assertEquals(1, insertReq.getRows().size());
+			Assertions.assertEquals(23.5F, insertReq.getRows().get(0).get("temperature"));
+		}
 	}
 
 }

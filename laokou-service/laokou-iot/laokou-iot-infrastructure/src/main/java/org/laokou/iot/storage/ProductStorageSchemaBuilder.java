@@ -295,7 +295,8 @@ public final class ProductStorageSchemaBuilder {
 				.build();
 		}
 
-		// TimescaleDB / MySQL / Oracle / SQL Server / IoTDB Table Model
+		// TimescaleDB / MySQL / Oracle / SQL Server / IoTDB Table Model / Elasticsearch /
+		// InfluxDB / MongoDB / ClickHouse / Doris
 		List<ColumnDefinition> allDefs = new ArrayList<>(thingCols.size() + 5);
 		allDefs.add(timeColumnDefinition());
 		allDefs.addAll(systemTagDefinitions());
@@ -331,7 +332,8 @@ public final class ProductStorageSchemaBuilder {
 				case DOUBLE ->
 					raw instanceof Number n ? n.doubleValue() : Double.parseDouble(String.valueOf(raw).trim());
 				case DECIMAL -> raw instanceof BigDecimal bd ? bd : new BigDecimal(String.valueOf(raw).trim());
-				case VARCHAR, TEXT, JSON -> String.valueOf(raw);
+				case VARCHAR, TEXT -> String.valueOf(raw);
+				case JSON -> JacksonUtils.toJsonStr(raw);
 				default -> raw;
 			};
 		}
