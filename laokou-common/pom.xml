@@ -98,7 +98,6 @@
     <module>laokou-common-prometheus</module>
     <module>laokou-common-xss</module>
     <module>laokou-common-banner</module>
-    <module>laokou-common-influxdb</module>
     <module>laokou-common-reactor</module>
     <module>laokou-common-ai</module>
     <module>laokou-common-csv</module>
@@ -108,7 +107,6 @@
     <module>laokou-common-fory</module>
     <module>laokou-common-context</module>
     <module>laokou-common-testcontainers</module>
-    <module>laokou-common-mongodb</module>
     <module>laokou-common-storage</module>
     <module>laokou-common-grpc-server</module>
     <module>laokou-common-grpc-client</module>

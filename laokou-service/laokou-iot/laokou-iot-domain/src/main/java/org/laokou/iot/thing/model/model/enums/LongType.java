@@ -42,6 +42,8 @@ public class LongType implements Serializable {
 
 	private String step;
 
+	private String precision;
+
 	public ParamValidator.Validate checkValue() {
 		long minVal = getMinVal();
 		long maxVal = getMaxVal();

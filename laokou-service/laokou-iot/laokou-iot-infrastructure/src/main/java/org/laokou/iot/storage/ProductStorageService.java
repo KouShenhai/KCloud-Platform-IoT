@@ -189,10 +189,6 @@ public class ProductStorageService {
 		}
 	}
 
-	public void onThingModelChanged() {
-		metadataCache.evictAllProducts();
-	}
-
 	private void writeToSingleTarget(StorageConfig source, ProductSchemaMeta schema,
 			List<UpReportPropertiesDeviceMessage> messages, Map<String, DeviceMeta> deviceMetaMap) {
 		try {
@@ -221,7 +217,7 @@ public class ProductStorageService {
 		if (alreadySynced != null && alreadySynced.containsAll(schema.thingModelColumnNames())) {
 			return;
 		}
-		ReentrantLock lock = schemaLocks.computeIfAbsent(cacheKey, k -> new ReentrantLock());
+		ReentrantLock lock = schemaLocks.computeIfAbsent(cacheKey, _ -> new ReentrantLock());
 		lock.lock();
 		try {
 			alreadySynced = syncedColumns.get(cacheKey);

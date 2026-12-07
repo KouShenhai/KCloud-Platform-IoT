@@ -30,6 +30,7 @@ export default () => {
 	const [dataUnitOptions, setDataUnitOptions] = useState<any>([]);
 	const [dataTypeOptions, setDataTypeOptions] = useState<any>([]);
 	const [dataStepOptions, setDataStepOptions] = useState<any>([]);
+	const [numberPrecisions, setNumberPrecisions] = useState<any>([]);
 	const [requestId, setRequestId] = useState('');
 
 	type TableColumns = {
@@ -87,6 +88,14 @@ export default () => {
 		})))
 	}
 
+	const getNumberPrecision = async () => {
+		const  res = await listDictItem({dictCode: 'thing_model_number_precision'});
+		setNumberPrecisions(res?.data?.map((item: any) => ({
+			label: item.name,
+			value: item.code
+		})))
+	}
+
 	const getData = (data: any) => {
 		const spec = JSON.parse(data?.spec);
 		data.length = spec?.length;
@@ -112,6 +121,7 @@ export default () => {
 		getDataType().catch(console.log)
 		getDataUnit().catch(console.log)
 		getDataStep().catch(console.log)
+		getNumberPrecision().catch(console.log)
 	}, []);
 
 	const columns: ProColumns<TableColumns>[] = [
@@ -158,9 +168,6 @@ export default () => {
 			valueType: 'text',
 			search: false,
 			ellipsis: true,
-			renderFormItem: (_, { defaultRender }) => {
-				return defaultRender(_);
-			},
 			render: (_, record) => {
 				const data = JSON.parse(
 					typeof record?.spec === 'string' ? record?.spec : '{}',
@@ -212,6 +219,14 @@ export default () => {
 								单位：
 								<span style={{ color: '#fd5251' }}>
 									{dataUnitOptions?.find((opt: any) => opt.value === data?.unit)?.label}
+								</span>
+							</div>
+						)}
+						{(record?.dataType === 'int' || record?.dataType === 'long') && data?.precision && (
+							<div style={{fontSize: '12px'}}>
+								精度：
+								<span style={{ color: '#fd5251' }}>
+									{numberPrecisions?.find((opt: any) => opt.value === data?.precision)?.label}
 								</span>
 							</div>
 						)}
@@ -369,6 +384,7 @@ export default () => {
 				dataUnitOptions={dataUnitOptions}
 				dataStepOptions={dataStepOptions}
 				dataTypeOptions={dataTypeOptions}
+				numberPrecisions={numberPrecisions}
 				onComponent={async () => {
 					// @ts-ignore
 					actionRef?.current?.reload();

@@ -210,6 +210,10 @@
     <taos-jdbcdriver.version>3.10.0</taos-jdbcdriver.version>
     <!-- iotdb-session版本 -->
     <iotdb-session.version>2.0.12</iotdb-session.version>
+    <!-- clickhouse-client-v2版本 -->
+    <clickhouse-client-v2.version>0.8.6</clickhouse-client-v2.version>
+    <!-- hbase-shaded-client版本 -->
+    <hbase-shaded-client.version>2.5.3</hbase-shaded-client.version>
     <!-- fory版本 -->
     <fory.version>1.7.8</fory.version>
     <!-- browscap-java版本 -->
@@ -550,6 +554,16 @@
         <groupId>org.apache.iotdb</groupId>
         <artifactId>iotdb-session</artifactId>
         <version>${iotdb-session.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.clickhouse</groupId>
+        <artifactId>client-v2</artifactId>
+        <version>${clickhouse-client-v2.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.hbase</groupId>
+        <artifactId>hbase-shaded-client</artifactId>
+        <version>${hbase-shaded-client.version}</version>
       </dependency>
       <dependency>
         <groupId>org.postgresql</groupId>
