@@ -21,7 +21,7 @@ import lombok.Data;
 import org.laokou.common.i18n.util.ParamValidator;
 import org.springframework.util.StringUtils;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -35,9 +35,9 @@ public class EnumType extends TextType {
 
 	@Override
 	public ParamValidator.Validate checkValue() {
-		List<EnumOption> list = getList();
 		ParamValidator.Validate validate = super.checkValue();
 		if (validate.isValidate()) {
+			List<EnumOption> list = getList();
 			for (int i = 0; i < list.size(); i++) {
 				int index = i + 1;
 				String code = list.get(i).getCode();
@@ -50,7 +50,7 @@ public class EnumType extends TextType {
 				}
 			}
 			List<String> codes = list.stream().map(EnumOption::getCode).toList();
-			Set<String> codeSet = new HashSet<>(codes.size());
+			Set<String> codeSet = new LinkedHashSet<>(codes.size());
 			for (String code : codes) {
 				if (!codeSet.add(code)) {
 					return ParamValidator.invalidate(String.format("编码【%s】已存在，请重新输入", code));

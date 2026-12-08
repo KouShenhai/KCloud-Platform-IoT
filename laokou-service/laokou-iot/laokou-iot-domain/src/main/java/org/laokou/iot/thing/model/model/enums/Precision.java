@@ -25,7 +25,7 @@ import lombok.Getter;
 @Getter
 public enum Precision {
 
-	standard("standard", "标准精度"),
+	STANDARD("standard", "标准精度"),
 
 	HIGH("high", "高精度");
 

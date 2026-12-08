@@ -20,7 +20,9 @@ package org.laokou.iot.thing.model.model.enums;
 import lombok.Getter;
 import org.laokou.common.i18n.util.EnumParser;
 import org.laokou.common.i18n.util.JacksonUtils;
+import org.laokou.common.i18n.util.ObjectUtils;
 import org.laokou.common.i18n.util.ParamValidator;
+import org.laokou.iot.thing.model.model.valueobject.ColumnV;
 
 /**
  * @author laokou
@@ -33,11 +35,39 @@ public enum DataType {
 		public ParamValidator.Validate validate(String spec) {
 			return JacksonUtils.toBean(spec, IntType.class).checkValue();
 		}
+
+		@Override
+		public ColumnV getColumn(String spec) {
+			LongType type = JacksonUtils.toBean(spec, IntType.class);
+			String step = type.getStep();
+			String precision = type.getPrecision();
+			if (ObjectUtils.equals(Precision.STANDARD.getCode(), precision)) {
+				return ColumnV.builder().type(ColumnType.FLOAT).build();
+			}
+			else if (ObjectUtils.equals(Precision.HIGH.getCode(), precision)) {
+				return ColumnV.builder().type(ColumnType.DECIMAL).length(18).scale(step.substring(2).length()).build();
+			}
+			return ColumnV.builder().type(ColumnType.INT).build();
+		}
 	},
 	LONG("long", "长整数型") {
 		@Override
 		public ParamValidator.Validate validate(String spec) {
 			return JacksonUtils.toBean(spec, LongType.class).checkValue();
+		}
+
+		@Override
+		public ColumnV getColumn(String spec) {
+			LongType type = JacksonUtils.toBean(spec, LongType.class);
+			String step = type.getStep();
+			String precision = type.getPrecision();
+			if (ObjectUtils.equals(Precision.STANDARD.getCode(), precision)) {
+				return ColumnV.builder().type(ColumnType.DOUBLE).build();
+			}
+			else if (ObjectUtils.equals(Precision.HIGH.getCode(), precision)) {
+				return ColumnV.builder().type(ColumnType.DECIMAL).length(24).scale(step.substring(2).length()).build();
+			}
+			return ColumnV.builder().type(ColumnType.BIGINT).build();
 		}
 	},
 	TEXT("text", "文本型") {
@@ -45,17 +75,34 @@ public enum DataType {
 		public ParamValidator.Validate validate(String spec) {
 			return JacksonUtils.toBean(spec, TextType.class).checkValue();
 		}
+
+		@Override
+		public ColumnV getColumn(String spec) {
+			TextType type = JacksonUtils.toBean(spec, TextType.class);
+			return ColumnV.builder().type(ColumnType.TEXT).length(Integer.parseInt(type.getLength())).build();
+		}
 	},
 	BOOLEAN("boolean", "布尔型") {
 		@Override
 		public ParamValidator.Validate validate(String spec) {
 			return JacksonUtils.toBean(spec, BooleanType.class).checkValue();
 		}
+
+		@Override
+		public ColumnV getColumn(String spec) {
+			return ColumnV.builder().type(ColumnType.BOOLEAN).build();
+		}
 	},
 	ENUM("enum", "枚举") {
 		@Override
 		public ParamValidator.Validate validate(String spec) {
 			return JacksonUtils.toBean(spec, EnumType.class).checkValue();
+		}
+
+		@Override
+		public ColumnV getColumn(String spec) {
+			EnumType type = JacksonUtils.toBean(spec, EnumType.class);
+			return ColumnV.builder().type(ColumnType.TEXT).length(Integer.parseInt(type.getLength())).build();
 		}
 	};
 
@@ -69,6 +116,8 @@ public enum DataType {
 	}
 
 	public abstract ParamValidator.Validate validate(String spec);
+
+	public abstract ColumnV getColumn(String spec);
 
 	public static DataType getByCode(String code) {
 		return EnumParser.parse(DataType.class, DataType::getCode, code);

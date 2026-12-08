@@ -18,6 +18,7 @@
 package org.laokou.iot.thing.model.model.enums;
 
 import lombok.Data;
+import org.laokou.common.i18n.util.ObjectUtils;
 import org.laokou.common.i18n.util.ParamValidator;
 import org.laokou.common.i18n.util.StringExtUtils;
 import org.springframework.util.StringUtils;
@@ -69,18 +70,16 @@ public class LongType implements Serializable {
 		if (minValue != null && maxValue != null && minValue >= maxValue) {
 			return ParamValidator.invalidate("最大值必须大于最小值");
 		}
-		if (StringExtUtils.isEmpty(step) && StringUtils.hasText(precision)) {
-			return ParamValidator.invalidate("请选择步长");
-		}
-		if (StringUtils.hasText(step) && !Arrays.stream(Step.values()).map(Step::getCode).toList().contains(step)) {
-			return ParamValidator.invalidate("步长不存在");
-		}
-		if (StringUtils.hasText(step) && StringExtUtils.isEmpty(precision)) {
-			return ParamValidator.invalidate("请选择精度");
-		}
-		if (StringUtils.hasText(step) && StringUtils.hasText(precision)
+		if (StringUtils.hasText(precision)
 				&& !Arrays.stream(Precision.values()).map(Precision::getCode).toList().contains(precision)) {
 			return ParamValidator.invalidate("精度不存在");
+		}
+		if (ObjectUtils.equals(Precision.HIGH.getCode(), precision) && StringExtUtils.isEmpty(step)) {
+			return ParamValidator.invalidate("请选择步长");
+		}
+		if (ObjectUtils.equals(Precision.HIGH.getCode(), precision) && StringUtils.hasText(step)
+				&& !Arrays.stream(Step.values()).map(Step::getCode).toList().contains(step)) {
+			return ParamValidator.invalidate("步长不存在");
 		}
 		return ParamValidator.validate();
 	}

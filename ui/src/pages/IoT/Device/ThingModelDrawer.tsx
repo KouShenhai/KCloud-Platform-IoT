@@ -64,25 +64,26 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 		intl.formatMessage({ id }, values);
 	const [loading, setLoading] = useState(false);
 	const [form] = Form.useForm<any>();
-	const step = Form.useWatch('step', form);
-	const hasStep = step !== undefined && step !== null && step !== '';
+	const precision = Form.useWatch('precision', form);
+	const hasPrecision = precision !== undefined && precision !== null && precision !== '' && precision === 'high';
 
-	const handleStepChange = (value: any) => {
-		if (value === undefined || value === null || value === '') {
-			form.setFieldValue('precision', undefined);
+	const handlePrecisionChange = (value: any) => {
+		if (value === undefined || value === null || value === '' || value !== 'high') {
+			form.setFieldValue('step', undefined);
 		}
 	};
 
-	const precisionRules = [
+	const stepRules = [
 		({ getFieldValue }: any) => {
-			const currentStep = getFieldValue('step');
-			const hasStep =
-				currentStep !== undefined &&
-				currentStep !== null &&
-				currentStep !== '';
+			const currentPrecision = getFieldValue('precision');
+			const hasPrecision =
+				currentPrecision !== undefined &&
+				currentPrecision !== null &&
+				currentPrecision !== '' &&
+				currentPrecision === 'high';
 			return {
-				required: hasStep,
-				message: '请选择精度',
+				required: hasPrecision,
+				message: '请选择步长',
 			};
 		},
 	];
@@ -354,14 +355,14 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							type="int"
 							precision={0} />
 					</Col>
-					<Col span={5}>
+					<Col span={4}>
 						<ProFormSelect
 							disabled={loading || dataSource.id !== undefined}
 							readonly={readOnly}
-							name="step"
-							label="步长"
-							options={dataStepOptions}
-							onChange={handleStepChange}
+							name="precision"
+							label="精度"
+							options={numberPrecisions}
+							onChange={handlePrecisionChange}
 						/>
 					</Col>
 					<Col span={5}>
@@ -373,15 +374,15 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							options={dataUnitOptions}
 						/>
 					</Col>
-					<Col span={4}>
+					<Col span={5}>
 						<ProFormSelect
-							disabled={loading || dataSource.id !== undefined || !hasStep}
+							disabled={loading || dataSource.id !== undefined || !hasPrecision}
 							readonly={readOnly}
-							name="precision"
-							label="精度"
-							options={numberPrecisions}
-							dependencies={['step']}
-							rules={precisionRules}
+							name="step"
+							label="步长"
+							options={dataStepOptions}
+							dependencies={['precision']}
+							rules={stepRules}
 						/>
 					</Col>
 				</Row>
@@ -407,14 +408,14 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							type="long"
 							precision={0} />
 					</Col>
-					<Col span={5}>
+					<Col span={4}>
 						<ProFormSelect
-							disabled={loading || dataSource.id !== undefined}
 							readonly={readOnly}
-							name="step"
-							label="步长"
-							options={dataStepOptions}
-							onChange={handleStepChange}
+							disabled={loading || dataSource.id !== undefined}
+							name="precision"
+							label="精度"
+							options={numberPrecisions}
+							onChange={handlePrecisionChange}
 						/>
 					</Col>
 					<Col span={5}>
@@ -426,15 +427,15 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							options={dataUnitOptions}
 						/>
 					</Col>
-					<Col span={4}>
+					<Col span={5}>
 						<ProFormSelect
-							disabled={loading || dataSource.id !== undefined || !hasStep}
+							disabled={loading || dataSource.id !== undefined || !hasPrecision}
 							readonly={readOnly}
-							name="precision"
-							label="精度"
-							options={numberPrecisions}
+							name="step"
+							label="步长"
+							options={dataStepOptions}
 							dependencies={['step']}
-							rules={precisionRules}
+							rules={stepRules}
 						/>
 					</Col>
 				</Row>
