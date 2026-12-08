@@ -8,7 +8,7 @@ import {
 	ProFormText,
 } from '@ant-design/pro-components';
 import { ProFormTextArea } from '@ant-design/pro-form';
-import { Col, message, Row } from 'antd';
+import { Col, Form, message, Row } from 'antd';
 import React, { useState } from 'react';
 import { v7 as uuidV7 } from 'uuid';
 import ProFormNumber from "@/pages/IoT/Device/ProFormNumber";
@@ -63,6 +63,29 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 	const t = (id: string, values?: Record<string, any>) =>
 		intl.formatMessage({ id }, values);
 	const [loading, setLoading] = useState(false);
+	const [form] = Form.useForm<any>();
+	const step = Form.useWatch('step', form);
+	const hasStep = step !== undefined && step !== null && step !== '';
+
+	const handleStepChange = (value: any) => {
+		if (value === undefined || value === null || value === '') {
+			form.setFieldValue('precision', undefined);
+		}
+	};
+
+	const precisionRules = [
+		({ getFieldValue }: any) => {
+			const currentStep = getFieldValue('step');
+			const hasStep =
+				currentStep !== undefined &&
+				currentStep !== null &&
+				currentStep !== '';
+			return {
+				required: hasStep,
+				message: '请选择精度',
+			};
+		},
+	];
 	const initialValues = React.useMemo(() => {
 		if (
 			dataSource?.dataType !== 'enum' ||
@@ -121,6 +144,8 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 
 	return (
 		<DrawerForm<TableColumns>
+			form={form}
+			width={1000}
 			open={modalVisit}
 			title={title}
 			drawerProps={{
@@ -336,6 +361,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							name="step"
 							label="步长"
 							options={dataStepOptions}
+							onChange={handleStepChange}
 						/>
 					</Col>
 					<Col span={5}>
@@ -349,11 +375,13 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 					</Col>
 					<Col span={4}>
 						<ProFormSelect
-							disabled={loading || dataSource.id !== undefined}
+							disabled={loading || dataSource.id !== undefined || !hasStep}
 							readonly={readOnly}
 							name="precision"
 							label="精度"
 							options={numberPrecisions}
+							dependencies={['step']}
+							rules={precisionRules}
 						/>
 					</Col>
 				</Row>
@@ -386,6 +414,7 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 							name="step"
 							label="步长"
 							options={dataStepOptions}
+							onChange={handleStepChange}
 						/>
 					</Col>
 					<Col span={5}>
@@ -399,11 +428,13 @@ export const ThingModelDrawer: React.FC<ThingModelDrawerProps> = ({
 					</Col>
 					<Col span={4}>
 						<ProFormSelect
-							disabled={loading || dataSource.id !== undefined}
+							disabled={loading || dataSource.id !== undefined || !hasStep}
 							readonly={readOnly}
 							name="precision"
 							label="精度"
 							options={numberPrecisions}
+							dependencies={['step']}
+							rules={precisionRules}
 						/>
 					</Col>
 				</Row>
