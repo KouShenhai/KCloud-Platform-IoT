@@ -35,6 +35,7 @@
 
   <modules>
     <module>laokou-common-storage-core</module>
+    <module>laokou-common-storage-tdengine</module>
   </modules>
 
 </project>
