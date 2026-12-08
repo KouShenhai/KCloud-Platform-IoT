@@ -24,7 +24,6 @@ import org.laokou.common.mybatisplus.util.TransactionalUtils;
 import org.laokou.common.tenant.constant.DSConstants;
 import org.laokou.iot.product.ability.ProductDomainService;
 import org.laokou.iot.product.dto.ProductRemoveCmd;
-import org.laokou.iot.storage.ProductStorageService;
 import org.springframework.stereotype.Component;
 
 /**
@@ -42,13 +41,10 @@ public class ProductRemoveCmdExe {
 
 	private final TransactionalUtils transactionalUtils;
 
-	private final ProductStorageService productStorageService;
-
 	@CommandLog
 	public void executeVoid(ProductRemoveCmd cmd) {
 		transactionalUtils.executeInTransaction(DSConstants.IOT, () -> productDomainService.deleteProduct(cmd.getIds()),
 				"删除产品");
-		productStorageService.onProductRemoved(cmd.getIds());
 	}
 
 }

@@ -19,7 +19,7 @@ package org.laokou.iot.product.gatewayimpl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
-import org.laokou.common.storage.model.ColumnDefinition;
+import org.laokou.common.storage.core.model.ColumnDefinition;
 import org.laokou.iot.device.model.DeviceA;
 import org.laokou.iot.product.gateway.StorageGateway;
 import org.laokou.iot.product.model.ProductA;

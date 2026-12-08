@@ -20,7 +20,6 @@ package org.laokou.iot.device.command;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.mqtt.client.message.UpReportPropertiesDeviceMessage;
-import org.laokou.iot.storage.ProductStorageService;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -35,14 +34,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class DevicePropertySaveCmdExe {
 
-	private final ProductStorageService productStorageService;
-
 	public void executeBatch(List<UpReportPropertiesDeviceMessage> messages) {
 		if (messages == null || messages.isEmpty()) {
 			return;
 		}
 		try {
-			productStorageService.saveDevicePropertiesBatch(messages);
+
 		}
 		catch (Exception ex) {
 			log.error("保存设备历史属性失败，错误信息：{}", ex.getMessage(), ex);

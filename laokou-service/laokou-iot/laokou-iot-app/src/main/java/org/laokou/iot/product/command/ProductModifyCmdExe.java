@@ -27,7 +27,6 @@ import org.laokou.iot.product.convertor.ProductConvertor;
 import org.laokou.iot.product.dto.ProductModifyCmd;
 import org.laokou.iot.product.factory.ProductDomainFactory;
 import org.laokou.iot.product.model.ProductA;
-import org.laokou.iot.storage.ProductStorageService;
 import org.springframework.stereotype.Component;
 
 /**
@@ -45,8 +44,6 @@ public class ProductModifyCmdExe {
 
 	private final TransactionalUtils transactionalUtils;
 
-	private final ProductStorageService productStorageService;
-
 	@CommandLog
 	public void executeVoid(ProductModifyCmd cmd) {
 		ProductA productA = ProductDomainFactory.createProductA().create(ProductConvertor.toEntity(cmd.getCo()));
@@ -55,7 +52,6 @@ public class ProductModifyCmdExe {
 			productA.checkProductParam();
 			productDomainService.updateProduct(productA);
 		}, "更新产品");
-		productStorageService.syncProductSchema(productA.getId());
 	}
 
 }

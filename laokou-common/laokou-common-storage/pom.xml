@@ -35,19 +35,6 @@
 
   <modules>
     <module>laokou-common-storage-core</module>
-    <module>laokou-common-storage-jdbc</module>
-    <module>laokou-common-storage-mysql</module>
-    <module>laokou-common-storage-timescaledb</module>
-    <module>laokou-common-storage-oracle</module>
-    <module>laokou-common-storage-sqlserver</module>
-    <module>laokou-common-storage-tdengine</module>
-    <module>laokou-common-storage-iotdb</module>
-    <module>laokou-common-storage-elasticsearch</module>
-    <module>laokou-common-storage-influxdb</module>
-    <module>laokou-common-storage-mongodb</module>
-    <module>laokou-common-storage-clickhouse</module>
-    <module>laokou-common-storage-doris</module>
-    <module>laokou-common-storage-hbase</module>
   </modules>
 
 </project>
