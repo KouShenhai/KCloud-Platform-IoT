@@ -81,11 +81,9 @@ class ClickHouseStorageTest {
 			.name("p_1001")
 			.comment("机床遥测表")
 			.timeColumn("ts")
-			.tags(List.of(
-					ColumnDefinition.builder().name("device_sn").type(ColumnType.VARCHAR).role(ColumnRole.TAG).build(),
-					ColumnDefinition.builder().name("device_id").type(ColumnType.BIGINT).role(ColumnRole.TAG).build()))
+			.tags(List
+				.of(ColumnDefinition.builder().name("device_id").type(ColumnType.BIGINT).role(ColumnRole.TAG).build()))
 			.columns(List.of(
-					ColumnDefinition.builder().name("ts").type(ColumnType.TIMESTAMP).role(ColumnRole.TIME).build(),
 					ColumnDefinition.builder().name("temperature").type(ColumnType.FLOAT).comment("温度").build(),
 					ColumnDefinition.builder().name("ratio").type(ColumnType.DECIMAL).length(18).scale(2).build(),
 					ColumnDefinition.builder().name("online").type(ColumnType.BOOLEAN).build()))
@@ -189,9 +187,7 @@ class ClickHouseStorageTest {
 		TableDefinition table = TableDefinition.builder()
 			.name("p_1")
 			.timeColumn("ts")
-			.columns(List.of(
-					ColumnDefinition.builder().name("ts").type(ColumnType.TIMESTAMP).role(ColumnRole.TIME).build(),
-					ColumnDefinition.builder().name("temp").type(ColumnType.FLOAT).build()))
+			.columns(List.of(ColumnDefinition.builder().name("temp").type(ColumnType.FLOAT).build()))
 			.build();
 		client.createTable(table);
 		client.addColumns(AddColumnRequest.builder()

@@ -17,9 +17,11 @@
 
 package org.laokou.common.storage.model;
 
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
@@ -27,10 +29,11 @@ import lombok.NoArgsConstructor;
  *
  * @author laokou
  */
-@Data
+@Getter
 @Builder(toBuilder = true)
-@NoArgsConstructor
-@AllArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class ColumnDefinition {
 
 	/**

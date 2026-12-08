@@ -24,7 +24,6 @@ import co.elastic.clients.elasticsearch.indices.CreateIndexRequest;
 import co.elastic.clients.elasticsearch.indices.IndexSettings;
 import co.elastic.clients.elasticsearch.indices.PutMappingRequest;
 import org.laokou.common.i18n.common.exception.BizException;
-import org.laokou.common.i18n.util.JacksonUtils;
 import org.laokou.common.storage.model.AddColumnRequest;
 import org.laokou.common.storage.model.ColumnDefinition;
 import org.laokou.common.storage.model.ColumnRole;
@@ -40,7 +39,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Base64;
-import java.util.Collection;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -133,12 +131,6 @@ public final class ElasticsearchMappingBuilder {
 			if (type == ColumnType.INT) {
 				return Property.of(p -> p.integer(i -> i));
 			}
-			if (type == ColumnType.SMALLINT) {
-				return Property.of(p -> p.short_(s -> s));
-			}
-			if (type == ColumnType.TINYINT) {
-				return Property.of(p -> p.byte_(b -> b));
-			}
 			if (type == ColumnType.BOOLEAN) {
 				return Property.of(p -> p.boolean_(b -> b));
 			}
@@ -150,23 +142,15 @@ public final class ElasticsearchMappingBuilder {
 		}
 		return switch (type) {
 			case BOOLEAN -> Property.of(p -> p.boolean_(b -> b));
-			case TINYINT -> Property.of(p -> p.byte_(b -> b));
-			case SMALLINT -> Property.of(p -> p.short_(s -> s));
 			case INT -> Property.of(p -> p.integer(i -> i));
 			case BIGINT -> Property.of(p -> p.long_(l -> l));
 			case FLOAT -> Property.of(p -> p.float_(f -> f));
 			case DOUBLE -> Property.of(p -> p.double_(d -> d));
 			case DECIMAL -> buildDecimalProperty(column);
-			case VARCHAR -> {
+			case TEXT -> {
 				int ignoreAbove = resolveIgnoreAbove(column);
 				yield Property.of(p -> p.keyword(k -> k.ignoreAbove(ignoreAbove)));
 			}
-			case TEXT -> Property
-				.of(p -> p.text(t -> t.fields("keyword", f -> f.keyword(k -> k.ignoreAbove(DEFAULT_IGNORE_ABOVE)))));
-			case TIMESTAMP -> Property.of(p -> p.date(d -> d.format(DEFAULT_DATE_FORMAT)));
-			case DATE -> Property.of(p -> p.date(d -> d.format(DEFAULT_LOCAL_DATE_FORMAT)));
-			case BINARY -> Property.of(p -> p.binary(b -> b));
-			case JSON -> buildJsonProperty(jsonMapping);
 		};
 	}
 
@@ -180,7 +164,7 @@ public final class ElasticsearchMappingBuilder {
 			for (Map.Entry<String, Object> entry : commonTags.entrySet()) {
 				String key = entry.getKey();
 				if (key != null && !key.isBlank() && !"_id".equals(key)) {
-					doc.put(key, normalizeValue(entry.getValue(), colDefMap.get(key), jsonMapping));
+					doc.put(key, normalizeValue(entry.getValue()));
 				}
 			}
 		}
@@ -193,7 +177,7 @@ public final class ElasticsearchMappingBuilder {
 					continue;
 				}
 				if (row.containsKey(col)) {
-					doc.put(col, normalizeValue(row.get(col), colDefMap.get(col), jsonMapping));
+					doc.put(col, normalizeValue(row.get(col)));
 				}
 			}
 		}
@@ -203,7 +187,7 @@ public final class ElasticsearchMappingBuilder {
 				if (key == null || key.isBlank() || "_id".equals(key)) {
 					continue;
 				}
-				doc.put(key, normalizeValue(entry.getValue(), colDefMap.get(key), jsonMapping));
+				doc.put(key, normalizeValue(entry.getValue()));
 			}
 		}
 		return doc;
@@ -212,37 +196,18 @@ public final class ElasticsearchMappingBuilder {
 	/**
 	 * 规范化单个字段值以确保兼容 JacksonJsonpMapper 与 ES 字段映射类型.
 	 */
-	public static Object normalizeValue(Object value, ColumnDefinition colDef, String jsonMapping) {
-		if (value == null) {
-			return null;
-		}
-		if (value instanceof Instant instant) {
-			return instant.toString();
-		}
-		if (value instanceof OffsetDateTime odt) {
-			return odt.toInstant().toString();
-		}
-		if (value instanceof ZonedDateTime zdt) {
-			return zdt.toInstant().toString();
-		}
-		if (value instanceof LocalDateTime ldt) {
-			return ldt.atZone(ZoneId.systemDefault()).toInstant().toString();
-		}
-		if (value instanceof LocalDate ld) {
-			return ld.toString();
-		}
-		if (value instanceof Date date) {
-			return date.toInstant().toString();
-		}
-		if (value instanceof byte[] bytes) {
-			return Base64.getEncoder().encodeToString(bytes);
-		}
-		if (colDef != null && colDef.getType() == ColumnType.JSON && !"object".equalsIgnoreCase(jsonMapping)
-				&& !"flattened".equalsIgnoreCase(jsonMapping)
-				&& (value instanceof Map<?, ?> || value instanceof Collection<?>)) {
-			return JacksonUtils.toJsonStr(value);
-		}
-		return value;
+	public static Object normalizeValue(Object value) {
+		return switch (value) {
+			case null -> null;
+			case Instant instant -> instant.toString();
+			case OffsetDateTime odt -> odt.toInstant().toString();
+			case ZonedDateTime zdt -> zdt.toInstant().toString();
+			case LocalDateTime ldt -> ldt.atZone(ZoneId.systemDefault()).toInstant().toString();
+			case LocalDate ld -> ld.toString();
+			case Date date -> date.toInstant().toString();
+			case byte[] bytes -> Base64.getEncoder().encodeToString(bytes);
+			default -> value;
+		};
 	}
 
 	private static TypeMapping buildTypeMapping(List<ColumnDefinition> columns, String jsonMapping) {

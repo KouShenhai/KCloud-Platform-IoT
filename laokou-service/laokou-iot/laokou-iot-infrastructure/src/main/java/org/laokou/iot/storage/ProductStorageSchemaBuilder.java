@@ -157,17 +157,11 @@ public final class ProductStorageSchemaBuilder {
 			case "float" -> builder.type(ColumnType.FLOAT);
 			case "double" -> builder.type(ColumnType.DOUBLE);
 			case "boolean", "bool" -> builder.type(ColumnType.BOOLEAN);
-			case "timestamp", "datetime" -> builder.type(ColumnType.TIMESTAMP);
-			case "date" -> builder.type(ColumnType.DATE);
-			case "json" -> builder.type(ColumnType.JSON);
 			default -> {
 				// text / enum 等文本类型
 				int length = extractTextLength(specMap);
 				if (length > MAX_VARCHAR_LENGTH) {
 					builder.type(ColumnType.TEXT).length(length);
-				}
-				else {
-					builder.type(ColumnType.VARCHAR).length(length);
 				}
 			}
 		}
@@ -323,17 +317,13 @@ public final class ProductStorageSchemaBuilder {
 		try {
 			return switch (type) {
 				case BOOLEAN -> coerceBoolean(raw);
-				case TINYINT -> raw instanceof Number n ? n.byteValue() : Byte.parseByte(String.valueOf(raw).trim());
-				case SMALLINT ->
-					raw instanceof Number n ? n.shortValue() : Short.parseShort(String.valueOf(raw).trim());
 				case INT -> raw instanceof Number n ? n.intValue() : Integer.parseInt(String.valueOf(raw).trim());
 				case BIGINT -> raw instanceof Number n ? n.longValue() : Long.parseLong(String.valueOf(raw).trim());
 				case FLOAT -> raw instanceof Number n ? n.floatValue() : Float.parseFloat(String.valueOf(raw).trim());
 				case DOUBLE ->
 					raw instanceof Number n ? n.doubleValue() : Double.parseDouble(String.valueOf(raw).trim());
 				case DECIMAL -> raw instanceof BigDecimal bd ? bd : new BigDecimal(String.valueOf(raw).trim());
-				case VARCHAR, TEXT -> String.valueOf(raw);
-				case JSON -> JacksonUtils.toJsonStr(raw);
+				case TEXT -> String.valueOf(raw);
 				default -> raw;
 			};
 		}
@@ -400,7 +390,7 @@ public final class ProductStorageSchemaBuilder {
 		return List.of(
 				ColumnDefinition.builder()
 					.name(COL_DEVICE_SN)
-					.type(ColumnType.VARCHAR)
+					.type(ColumnType.TEXT)
 					.length(64)
 					.role(ColumnRole.TAG)
 					.nullable(false)
@@ -415,7 +405,7 @@ public final class ProductStorageSchemaBuilder {
 					.build(),
 				ColumnDefinition.builder()
 					.name(COL_GATEWAY_SN)
-					.type(ColumnType.VARCHAR)
+					.type(ColumnType.TEXT)
 					.length(64)
 					.role(ColumnRole.TAG)
 					.comment("网关序列号")

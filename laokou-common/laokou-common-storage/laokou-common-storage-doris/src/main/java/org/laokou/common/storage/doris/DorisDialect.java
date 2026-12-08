@@ -112,19 +112,13 @@ public class DorisDialect extends AbstractJdbcDialect {
 	public String mapColumnType(ColumnDefinition column) {
 		return switch (column.getType()) {
 			case BOOLEAN -> "BOOLEAN";
-			case TINYINT -> "TINYINT";
-			case SMALLINT -> "SMALLINT";
 			case INT -> "INT";
 			case BIGINT -> "BIGINT";
 			case FLOAT -> "FLOAT";
 			case DOUBLE -> "DOUBLE";
 			case DECIMAL -> "DECIMAL(" + resolveLength(column, DEFAULT_DECIMAL_PRECISION) + ", "
 					+ resolveScale(column, DEFAULT_DECIMAL_SCALE) + ")";
-			case VARCHAR -> "VARCHAR(" + resolveLength(column, DEFAULT_VARCHAR_LENGTH) + ")";
-			case TEXT, BINARY -> "STRING";
-			case TIMESTAMP -> "DATETIME(3)";
-			case DATE -> "DATE";
-			case JSON -> "JSON";
+			case TEXT -> "STRING";
 		};
 	}
 
@@ -244,7 +238,7 @@ public class DorisDialect extends AbstractJdbcDialect {
 			return false;
 		}
 		return switch (type) {
-			case BOOLEAN, TINYINT, SMALLINT, INT, BIGINT, DECIMAL, VARCHAR, TIMESTAMP, DATE -> true;
+			case BOOLEAN, INT, BIGINT, DECIMAL -> true;
 			default -> false;
 		};
 	}

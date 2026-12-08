@@ -20,9 +20,9 @@ package org.laokou.iot.product.convertor;
 import org.laokou.iot.product.dto.clientobject.ProductCO;
 import org.laokou.iot.product.factory.ProductDomainFactory;
 import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductDO;
+import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductModelDO;
 import org.laokou.iot.product.model.ProductA;
 import org.laokou.iot.product.model.entity.ProductE;
-import org.laokou.iot.product.gatewayimpl.database.dataobject.ProductModelDO;
 import org.laokou.iot.thing.model.convertor.ThingModelConvertor;
 import org.laokou.iot.thing.model.gatewayimpl.database.dataobject.ThingModelDO;
 

@@ -17,39 +17,44 @@
 
 package org.laokou.common.storage.model;
 
+import lombok.Getter;
+import org.laokou.common.i18n.util.EnumParser;
+
 /**
- * 统一逻辑字段类型枚举，由各数据源方言映射为对应物理类型.
- *
  * @author laokou
  */
+@Getter
 public enum ColumnType {
 
-	BOOLEAN,
+	TIMESTAMP("timestamp", "时间戳"),
 
-	TINYINT,
+	BOOLEAN("boolean", "布尔型"),
 
-	SMALLINT,
+	VARCHAR("varchar", "文本型"),
 
-	INT,
+	TEXT("text", "长文本型"),
 
-	BIGINT,
+	INT("int", "整数型"),
 
-	FLOAT,
+	BIGINT("bigint", "长整数型"),
 
-	DOUBLE,
+	FLOAT("float", "单精度浮点型"),
 
-	DECIMAL,
+	DOUBLE("double", "双精度浮点型"),
 
-	VARCHAR,
+	DECIMAL("decimal", "高精度数值型");
 
-	TEXT,
+	private final String code;
 
-	TIMESTAMP,
+	private final String desc;
 
-	DATE,
+	ColumnType(String code, String desc) {
+		this.code = code;
+		this.desc = desc;
+	}
 
-	BINARY,
-
-	JSON
+	public static ColumnType getByCode(String code) {
+		return EnumParser.parse(ColumnType.class, ColumnType::getCode, code);
+	}
 
 }

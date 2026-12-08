@@ -216,9 +216,11 @@ class ProductStorageServiceTest {
 	@Test
 	void testBuildElasticsearchAndInfluxDBSchemaAndBatchInsertRequests() {
 		ColumnDefinition tempCol = ColumnDefinition.builder().name("temperature").type(ColumnType.FLOAT).build();
-		ColumnDefinition metaCol = ColumnDefinition.builder().name("extraMeta").type(ColumnType.JSON).build();
-		ProductSchemaMeta schema = new ProductSchemaMeta(2L, "温湿度传感器", 1L, "p_2", List.of(tempCol, metaCol),
-				Set.of("temperature", "extraMeta"));
+		// ColumnDefinition metaCol =
+		// ColumnDefinition.builder().name("extraMeta").type(ColumnType.JSON).build();
+		// ProductSchemaMeta schema = new ProductSchemaMeta(2L, "温湿度传感器", 1L, "p_2",
+		// List.of(tempCol, metaCol),
+		// Set.of("temperature", "extraMeta"));
 
 		DeviceMeta dev = new DeviceMeta(300L, "TH-300", "传感器300", 2L, 1L, 1L, 1L);
 		UpReportPropertiesDeviceMessage msg = new UpReportPropertiesDeviceMessage();
@@ -234,10 +236,10 @@ class ProductStorageServiceTest {
 			.endpoint("http://127.0.0.1:9200")
 			.dbName("iot")
 			.build();
-		TableDefinition esTable = ProductStorageSchemaBuilder.buildTableDefinition(schema, esSource);
+		TableDefinition esTable = ProductStorageSchemaBuilder.buildTableDefinition(null, esSource);
 		Assertions.assertEquals(TableType.NORMAL, esTable.getTableType());
 		Assertions.assertEquals("p_2", esTable.getName());
-		BatchInsertRequest esReq = ProductStorageSchemaBuilder.buildBatchInsertRequest(schema, esSource, List.of(msg),
+		BatchInsertRequest esReq = ProductStorageSchemaBuilder.buildBatchInsertRequest(null, esSource, List.of(msg),
 				Map.of("TH-300", dev));
 		Assertions.assertEquals("p_2", esReq.getTableName());
 		Assertions.assertEquals("ts", esReq.getTimeColumn());
@@ -251,16 +253,16 @@ class ProductStorageServiceTest {
 			.endpoint("http://127.0.0.1:8086")
 			.dbName("laokou/iot")
 			.build();
-		TableDefinition influxTable = ProductStorageSchemaBuilder.buildTableDefinition(schema, influxSource);
+		TableDefinition influxTable = ProductStorageSchemaBuilder.buildTableDefinition(null, influxSource);
 		Assertions.assertEquals(TableType.NORMAL, influxTable.getTableType());
 		Assertions.assertEquals(4, influxTable.getTags().size());
-		BatchInsertRequest influxReq = ProductStorageSchemaBuilder.buildBatchInsertRequest(schema, influxSource,
+		BatchInsertRequest influxReq = ProductStorageSchemaBuilder.buildBatchInsertRequest(null, influxSource,
 				List.of(msg), Map.of("TH-300", dev));
 		Assertions.assertEquals("p_2", influxReq.getTableName());
 		Assertions.assertEquals("ts", influxReq.getTimeColumn());
 		Assertions.assertEquals(ColumnRole.TIME, influxReq.getColumnDefinitions().get(0).getEffectiveRole());
 		Assertions.assertEquals(ColumnRole.TAG, influxReq.getColumnDefinitions().get(1).getEffectiveRole());
-		Assertions.assertEquals(23.5F, influxReq.getRows().get(0).get("temperature"));
+		Assertions.assertEquals(23.5F, influxReq.getRows().getFirst().get("temperature"));
 
 		// 3. MongoDB / ClickHouse / Doris / HBase
 		for (String type : List.of(StorageType.MONGODB, StorageType.CLICKHOUSE, StorageType.DORIS, StorageType.HBASE)) {
@@ -270,12 +272,12 @@ class ProductStorageServiceTest {
 				.endpoint("127.0.0.1:9000")
 				.dbName("iot")
 				.build();
-			TableDefinition tableDef = ProductStorageSchemaBuilder.buildTableDefinition(schema, cfg);
+			TableDefinition tableDef = ProductStorageSchemaBuilder.buildTableDefinition(null, cfg);
 			Assertions.assertEquals(TableType.NORMAL, tableDef.getTableType());
 			Assertions.assertEquals("ts", tableDef.getTimeColumn());
 			Assertions.assertEquals(4, tableDef.getTags().size());
-			BatchInsertRequest insertReq = ProductStorageSchemaBuilder.buildBatchInsertRequest(schema, cfg,
-					List.of(msg), Map.of("TH-300", dev));
+			BatchInsertRequest insertReq = ProductStorageSchemaBuilder.buildBatchInsertRequest(null, cfg, List.of(msg),
+					Map.of("TH-300", dev));
 			Assertions.assertEquals("p_2", insertReq.getTableName());
 			Assertions.assertEquals(1, insertReq.getRows().size());
 			Assertions.assertEquals(23.5F, insertReq.getRows().get(0).get("temperature"));

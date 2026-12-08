@@ -15,17 +15,22 @@
  *
  */
 
-package org.laokou.iot.thing.model.model.valueobject;
+package org.laokou.iot.product.gateway;
 
-import lombok.Builder;
-import org.laokou.iot.thing.model.model.enums.ColumnType;
+import org.laokou.iot.device.model.DeviceA;
+import org.laokou.iot.product.model.ProductA;
 
 /**
  * @author laokou
- * @param type 类型
- * @param length 长度
- * @param scale 小数位
  */
-@Builder(toBuilder = true)
-public record ColumnV(ColumnType type, int length, int scale) {
+public interface StorageGateway {
+
+	void createTable(ProductA productA);
+
+	void createTable(DeviceA deviceA);
+
+	void addColumns(ProductA productA);
+
+	void addColumns(DeviceA deviceA);
+
 }
