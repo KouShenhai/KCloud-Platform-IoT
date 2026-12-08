@@ -35,6 +35,7 @@ public class EnumType extends TextType {
 
 	@Override
 	public ParamValidator.Validate checkValue() {
+		List<EnumOption> list = getList();
 		ParamValidator.Validate validate = super.checkValue();
 		if (validate.isValidate()) {
 			for (int i = 0; i < list.size(); i++) {

@@ -39,6 +39,8 @@ public class BooleanType implements Serializable {
 	private String falseText;
 
 	public ParamValidator.Validate checkValue() {
+		String trueText = getTrueText();
+		String falseText = getFalseText();
 		if (StringExtUtils.isEmpty(trueText)) {
 			return ParamValidator.invalidate("1对应文本不能为空");
 		}
