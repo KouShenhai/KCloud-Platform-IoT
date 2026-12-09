@@ -27,7 +27,7 @@ public enum ColumnType {
 
 	BOOLEAN("boolean", "布尔型"),
 
-	VARCHAR("varchar", "文本型"),
+	NCHAR("nchar", "文本型"),
 
 	TEXT("text", "长文本型"),
 

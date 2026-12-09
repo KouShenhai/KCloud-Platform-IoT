@@ -32,6 +32,8 @@ public enum ColumnType {
 
 	VARCHAR("varchar", "文本型"),
 
+	NCHAR("nchar", "文本型"),
+
 	TEXT("text", "长文本型"),
 
 	INT("int", "整数型"),

@@ -35,6 +35,11 @@
       <groupId>com.taosdata.jdbc</groupId>
       <artifactId>taos-jdbcdriver</artifactId>
     </dependency>
+    <dependency>
+      <groupId>org.laokou</groupId>
+      <artifactId>laokou-common-storage-jdbc</artifactId>
+      <version>${revision}</version>
+    </dependency>
   </dependencies>
 
 </project>

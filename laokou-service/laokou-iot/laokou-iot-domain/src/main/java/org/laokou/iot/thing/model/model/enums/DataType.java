@@ -91,7 +91,7 @@ public enum DataType {
 			if (length > 4000) {
 				return ColumnTypeV.builder().type(ColumnType.TEXT).length(length).build();
 			}
-			return ColumnTypeV.builder().type(ColumnType.VARCHAR).length(length).build();
+			return ColumnTypeV.builder().type(ColumnType.NCHAR).length(length).build();
 		}
 	},
 	BOOLEAN("boolean", "布尔型") {
@@ -114,7 +114,7 @@ public enum DataType {
 		@Override
 		public ColumnTypeV getColumnType(String spec) {
 			EnumType type = JacksonUtils.toBean(spec, EnumType.class);
-			return ColumnTypeV.builder().type(ColumnType.VARCHAR).length(Integer.parseInt(type.getLength())).build();
+			return ColumnTypeV.builder().type(ColumnType.NCHAR).length(Integer.parseInt(type.getLength())).build();
 		}
 	};
 
