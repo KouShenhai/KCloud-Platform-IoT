@@ -47,6 +47,12 @@ public class ColumnDefinition {
 	private ColumnType type;
 
 	/**
+	 * 列角色（普通列 / TAG / TIMESTAMP）.
+	 */
+	@Builder.Default
+	private ColumnRole role = ColumnRole.FIELD;
+
+	/**
 	 * 长度或总精度，如 VARCHAR(64)、DECIMAL(18, 4).
 	 */
 	private Integer length;

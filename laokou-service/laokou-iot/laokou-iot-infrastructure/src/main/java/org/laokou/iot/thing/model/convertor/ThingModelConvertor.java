@@ -19,6 +19,7 @@ package org.laokou.iot.thing.model.convertor;
 
 import org.laokou.common.i18n.util.CamelCaseUtils;
 import org.laokou.common.storage.core.model.ColumnDefinition;
+import org.laokou.common.storage.core.model.ColumnRole;
 import org.laokou.common.storage.core.model.ColumnType;
 import org.laokou.iot.thing.model.dto.clientobject.ThingModelCO;
 import org.laokou.iot.thing.model.factory.ThingModelDomainFactory;
@@ -94,6 +95,7 @@ public final class ThingModelConvertor {
 			.name(CamelCaseUtils.toUnderscore(thingModelDO.getCode()))
 			.comment(thingModelDO.getName())
 			.type(ColumnType.getByCode(columnType.type().getCode()))
+			.role(ColumnRole.FIELD)
 			.length(columnType.length())
 			.scale(columnType.scale())
 			.build();
