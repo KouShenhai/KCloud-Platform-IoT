@@ -20,6 +20,9 @@ package org.laokou.common.storage.jdbc;
 import org.laokou.common.storage.core.model.ColumnDefinition;
 import org.laokou.common.storage.core.model.StorageConfig;
 import org.laokou.common.storage.core.model.StorageType;
+import org.laokou.common.storage.core.model.TableDefinition;
+
+import java.util.List;
 
 /**
  * JDBC 存储方言接口，屏蔽不同数据库在 URL、标识符引用、字段类型、DDL 和批量插入上的差异.
@@ -54,5 +57,10 @@ public interface JdbcDialect {
 	 * 引用并转义表名或字段名标识符.
 	 */
 	String quoteIdentifier(String identifier);
+
+	/**
+	 * 构建建表 DDL 语句集合（部分数据库包含注释语句或超表转换语句）.
+	 */
+	List<String> buildCreateTableSql(TableDefinition table);
 
 }
