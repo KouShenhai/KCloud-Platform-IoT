@@ -17,11 +17,16 @@
 
 package org.laokou.iot.thing.model.convertor;
 
+import org.laokou.common.storage.core.model.ColumnDefinition;
+import org.laokou.common.storage.core.model.ColumnRole;
+import org.laokou.common.storage.core.model.ColumnType;
 import org.laokou.iot.thing.model.dto.clientobject.ThingModelCO;
 import org.laokou.iot.thing.model.factory.ThingModelDomainFactory;
 import org.laokou.iot.thing.model.gatewayimpl.database.dataobject.ThingModelDO;
 import org.laokou.iot.thing.model.model.ThingModelA;
 import org.laokou.iot.thing.model.model.entity.ThingModelE;
+import org.laokou.iot.thing.model.model.enums.DataType;
+import org.laokou.iot.thing.model.model.valueobject.ColumnTypeV;
 
 import java.util.List;
 
@@ -34,6 +39,10 @@ import java.util.List;
 public final class ThingModelConvertor {
 
 	private ThingModelConvertor() {
+	}
+
+	public static List<ColumnDefinition> toDefinitions(List<ThingModelDO> list) {
+		return list.stream().map(ThingModelConvertor::toDefinition).toList();
 	}
 
 	public static ThingModelDO toDataObject(ThingModelA thingModelA) {
@@ -76,6 +85,18 @@ public final class ThingModelConvertor {
 			.sort(thingModelCO.getSort())
 			.spec(thingModelCO.getSpec())
 			.remark(thingModelCO.getRemark())
+			.build();
+	}
+
+	private static ColumnDefinition toDefinition(ThingModelDO thingModelDO) {
+		ColumnTypeV columnType = DataType.getByCode(thingModelDO.getDataType()).getColumnType(thingModelDO.getSpec());
+		return ColumnDefinition.builder()
+			.name(thingModelDO.getCode())
+			.comment(thingModelDO.getName())
+			.type(ColumnType.getByCode(columnType.type().getCode()))
+			.role(ColumnRole.FIELD)
+			.length(columnType.length())
+			.scale(columnType.scale())
 			.build();
 	}
 

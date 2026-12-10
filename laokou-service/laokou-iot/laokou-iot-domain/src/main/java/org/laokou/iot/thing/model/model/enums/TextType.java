@@ -40,6 +40,7 @@ public class TextType implements Serializable {
 	private final Integer maxVal = 10000;
 
 	public ParamValidator.Validate checkValue() {
+		String length = getLength();
 		if (!StringUtils.hasText(length)) {
 			return ParamValidator.invalidate("长度不能为空");
 		}
