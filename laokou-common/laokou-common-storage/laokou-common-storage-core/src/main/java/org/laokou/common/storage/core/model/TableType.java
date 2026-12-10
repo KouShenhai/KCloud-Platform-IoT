@@ -28,6 +28,7 @@ import lombok.Getter;
 public enum TableType {
 
 	STABLE("stable", "TDengine 超级表（STABLE）");
+
 	private final String code;
 
 	private final String desc;

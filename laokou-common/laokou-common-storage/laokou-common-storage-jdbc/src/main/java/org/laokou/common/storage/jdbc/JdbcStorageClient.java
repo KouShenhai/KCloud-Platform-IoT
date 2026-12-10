@@ -21,9 +21,12 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.laokou.common.i18n.common.exception.BizException;
 import org.laokou.common.storage.core.StorageClient;
 import org.laokou.common.storage.core.model.StorageConfig;
 import org.laokou.common.storage.core.model.TableDefinition;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 基于 HikariCP + Spring JdbcTemplate 的通用 JDBC 存储客户端实现.
@@ -37,6 +40,8 @@ public class JdbcStorageClient implements StorageClient {
 	private final StorageConfig config;
 
 	private final JdbcDialect dialect;
+
+	private volatile JdbcTemplate jdbcTemplate;
 
 	@Override
 	public void open() {
@@ -55,7 +60,31 @@ public class JdbcStorageClient implements StorageClient {
 
 	@Override
 	public void createTable(TableDefinition table) {
+		for (String sql : dialect.buildCreateTableSql(table)) {
+			executeCreateTableDdl(sql);
+		}
+	}
 
+	@SuppressWarnings("SqlSourceToSinkFlow")
+	protected void executeCreateTableDdl(String sql) {
+		try {
+			this.jdbcTemplate.execute(sql);
+		}
+		catch (DataAccessException ex) {
+			throw new BizException("B_Storage_CreateTableFailed",
+					String.format("执行 %s 建表语句失败：%s", dialect.getType().getCode(), ex.getMessage()), ex);
+		}
+	}
+
+	@SuppressWarnings("SqlSourceToSinkFlow")
+	protected void executeAddColumnDdl(String sql) {
+		try {
+			this.jdbcTemplate.execute(sql);
+		}
+		catch (DataAccessException ex) {
+			throw new BizException("B_Storage_AddColumnFailed",
+					String.format("执行 %s 增加字段语句失败：%s", dialect.getType().getCode(), ex.getMessage()), ex);
+		}
 	}
 
 	private HikariDataSource createHikariDataSource() {
