@@ -27,10 +27,7 @@ import lombok.Getter;
 @Getter
 public enum TableType {
 
-	SUPER_TABLE("super_table", "TDengine 超级表（STABLE）"),
-
-	SUB_TABLE("sub_table", "TDengine 子表（USING 超级表 TAGS）");
-
+	STABLE("stable", "TDengine 超级表（STABLE）");
 	private final String code;
 
 	private final String desc;

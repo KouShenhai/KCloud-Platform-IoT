@@ -50,7 +50,7 @@ public class TableDefinition {
 	 * 表类型.
 	 */
 	@Builder.Default
-	private TableType tableType = TableType.SUPER_TABLE;
+	private TableType tableType = TableType.STABLE;
 
 	/**
 	 * 表注释.
