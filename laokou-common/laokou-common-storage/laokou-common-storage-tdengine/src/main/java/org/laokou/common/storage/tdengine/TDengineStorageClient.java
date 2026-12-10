@@ -17,21 +17,15 @@
 
 package org.laokou.common.storage.tdengine;
 
-import com.taosdata.jdbc.TaosPrepareStatement;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.storage.core.model.StorageConfig;
 import org.laokou.common.storage.jdbc.JdbcDialect;
 import org.laokou.common.storage.jdbc.JdbcStorageClient;
 
-// @formatter:off
 /**
  * TDengine 高并发存储客户端：
- * <ul>
- * <li>WebSocket 模式默认采用原生 {@link TaosPrepareStatement}（Stmt2 列式二进制参数绑定）， 免 SQL拼接与解析，支持单子表与多子表合批写入；</li>
- * </ul>
  * @author laokou
  */
-// @formatter:on
 @Slf4j
 public class TDengineStorageClient extends JdbcStorageClient {
 
