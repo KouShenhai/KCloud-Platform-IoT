@@ -50,12 +50,12 @@ public enum OperateType {
 				return valueWrapper.get();
 			}
 			String cacheKey = RedisKeyUtils.getDataCacheKey(name, key);
+			Cache.ValueWrapper valWrapper = cache.get(key);
+			if (ObjectUtils.isNotNull(valWrapper)) {
+				return valWrapper.get();
+			}
 			return LockUtils.executeWithLock(cacheKey, Type.LOCK, 3000, 3, redisUtils, () -> {
 				try {
-					Cache.ValueWrapper valWrapper = cache.get(key);
-					if (ObjectUtils.isNotNull(valWrapper)) {
-						return valWrapper.get();
-					}
 					Object newValue = point.proceed();
 					cache.put(key, newValue);
 					return newValue;
