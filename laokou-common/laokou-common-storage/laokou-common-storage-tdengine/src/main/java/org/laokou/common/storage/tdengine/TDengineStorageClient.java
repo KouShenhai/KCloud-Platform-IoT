@@ -24,6 +24,7 @@ import org.laokou.common.storage.jdbc.JdbcStorageClient;
 
 /**
  * TDengine 高并发存储客户端：
+ *
  * @author laokou
  */
 @Slf4j

@@ -83,6 +83,8 @@ module.exports = {
 							{text: 'PiKVM一键重装Windows 11系统', link: '/pages/06b7eb/'},
 							{text: 'Ubuntu22.04创建对内和对外账号', link: '/pages/37c75f/'},
 							{text: 'PiKVM一键清空所有盘', link: '/pages/b582d7/'},
+							{text: 'Ubuntu24.04安装新版本Nginx', link: '/pages/92b8b3/'},
+							{text: 'Ubuntu24.04自动登录一键打开谷歌浏览器', link: '/pages/7fcb56/'},
 						]
 					},
 					{
