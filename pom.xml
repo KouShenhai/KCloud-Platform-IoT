@@ -157,7 +157,7 @@
     <!-- protobuf版本 -->
     <protobuf.version>4.34.2</protobuf.version>
     <!-- redisson版本 -->
-    <redisson.version>4.8.0</redisson.version>
+    <redisson.version>4.9.0</redisson.version>
     <!-- mcp版本 -->
     <mcp.version>2.2.0</mcp.version>
     <!-- lombok版本 -->
