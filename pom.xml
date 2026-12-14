@@ -211,7 +211,7 @@
     <!-- iotdb-session版本 -->
     <iotdb-session.version>2.0.12</iotdb-session.version>
     <!-- clickhouse-client-v2版本 -->
-    <clickhouse-client-v2.version>0.8.6</clickhouse-client-v2.version>
+    <clickhouse-client-v2.version>0.11.3</clickhouse-client-v2.version>
     <!-- hbase-shaded-client版本 -->
     <hbase-shaded-client.version>2.5.3</hbase-shaded-client.version>
     <!-- fory版本 -->
