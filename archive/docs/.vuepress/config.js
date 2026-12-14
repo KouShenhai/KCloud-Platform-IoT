@@ -92,13 +92,54 @@ module.exports = {
 							{text: 'PLC数采实施', link: '/pages/252f6c/'},
 						]
 					},
+					{
+						text: '技巧', link: '/pages/68ae0a/', items: [
+							{text: 'Go快速开发API', link: '/pages/68ae0a/'},
+							{text: 'Vue快速开发API', link: '/pages/447b71/'},
+						]
+					},
 				]
 			},
 			{text: '赞助', link: '/pages/1b12ed/'},
-			{text: '技术进阶', link: '/pages/dd2400', items: [
-					{text: 'Netty实现Netty MQTT Client', link: '/pages/dd2400/'},
+			{text: '技术进阶', link: '/pages/#', items: [
+					{
+						text: 'Netty', link: '/pages/#/', items: []
+					},
 				]
-
+			},
+			{text: '随笔闲谈', link: '/pages/88aad3', items: [
+					{
+						text: '修身', link: '/pages/88aad3/', items: [
+							{text: '修身总结', link: '/pages/88aad3/'},
+						]
+					},
+					{
+						text: '养生', link: '/pages/e37a71/', items: [
+							{text: '养生总结', link: '/pages/e37a71/'},
+						]
+					},
+					{
+						text: '情感', link: '/pages/85d26e/', items: [
+							{text: '情感总结', link: '/pages/85d26e/'},
+						]
+					},
+					{
+						text: '动漫', link: '/pages/#/', items: []
+					},
+					{
+						text: '反诈', link: '/pages/#/', items: []
+					},
+					{
+						text: '随笔', link: '/pages/8f1ba8/', items: [
+							{text: '随笔1', link: '/pages/8f1ba8/'},
+						]
+					},
+					{
+						text: '文学', link: '/pages/b862d4/', items: [
+							{text: '诗词摘抄', link: '/pages/b862d4/'},
+						]
+					},
+				]
 			},
 		],
 		sidebarDepth: 2, // 侧边栏显示深度，默认1，最大2（显示到h3标题）
