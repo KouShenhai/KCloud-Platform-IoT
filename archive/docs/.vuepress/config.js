@@ -101,7 +101,12 @@ module.exports = {
 				]
 			},
 			{text: '赞助', link: '/pages/1b12ed/'},
-			{text: '技术进阶', link: '/pages/#', items: []},
+			{text: '技术进阶', link: '/pages/#', items: [
+					{
+						text: 'Netty', link: '/pages/#/', items: []
+					},
+				]
+			},
 			{text: '随笔闲谈', link: '/pages/88aad3', items: [
 					{
 						text: '修身', link: '/pages/88aad3/', items: [
