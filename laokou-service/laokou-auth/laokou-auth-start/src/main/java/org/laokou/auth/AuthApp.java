@@ -52,7 +52,7 @@ import java.security.NoSuchAlgorithmException;
 @EnableConfigurationProperties
 @EnableAspectJAutoProxy
 @SpringBootApplication(scanBasePackages = "org.laokou")
-class AuthApp {
+class deAuthApp {
 
 	// @formatter:off
 	void main(String[] args) throws UnknownHostException, NoSuchAlgorithmException, KeyManagementException {

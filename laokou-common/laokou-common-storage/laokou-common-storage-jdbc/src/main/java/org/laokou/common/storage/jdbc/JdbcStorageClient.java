@@ -19,7 +19,6 @@ package org.laokou.common.storage.jdbc;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.i18n.common.exception.BizException;
 import org.laokou.common.storage.core.StorageClient;
@@ -28,29 +27,63 @@ import org.laokou.common.storage.core.model.TableDefinition;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /**
  * 基于 HikariCP + Spring JdbcTemplate 的通用 JDBC 存储客户端实现.
  *
  * @author laokou
  */
 @Slf4j
-@RequiredArgsConstructor
 public class JdbcStorageClient implements StorageClient {
 
 	private final StorageConfig config;
 
 	private final JdbcDialect dialect;
 
+	private final AtomicBoolean opened;
+
 	private volatile JdbcTemplate jdbcTemplate;
 
-	@Override
-	public void open() {
+	private volatile HikariDataSource hikariDataSource;
 
+	public JdbcStorageClient(StorageConfig config, JdbcDialect dialect) {
+		this.config = config;
+		this.dialect = dialect;
+		this.opened = new AtomicBoolean(false);
 	}
 
 	@Override
-	public void close() {
+	public synchronized void open() {
+		if (isOpen()) {
+			return;
+		}
+		HikariDataSource dataSource = createHikariDataSource();
+		try {
+			this.jdbcTemplate = new JdbcTemplate(dataSource, false);
+			this.hikariDataSource = dataSource;
+			this.opened.set(true);
+			log.info("JDBC 存储数据源打开成功，type=[{}], id=[{}], url=[{}]", dialect.getType(), config.getId(),
+					dataSource.getJdbcUrl());
+		}
+		catch (Throwable ex) {
+			if (!dataSource.isClosed()) {
+				dataSource.close();
+			}
+			log.error("JDBC 存储数据源已关闭，错误信息：{}", ex.getMessage(), ex);
+		}
+	}
 
+	@Override
+	public synchronized void close() {
+		this.opened.set(false);
+		this.jdbcTemplate = null;
+		HikariDataSource dataSource = this.hikariDataSource;
+		this.hikariDataSource = null;
+		if (dataSource != null && !dataSource.isClosed()) {
+			dataSource.close();
+			log.info("JDBC 存储数据源已关闭，type=[{}], id=[{}]", dialect.getType(), config.getId());
+		}
 	}
 
 	@Override
@@ -63,6 +96,11 @@ public class JdbcStorageClient implements StorageClient {
 		for (String sql : dialect.buildCreateTableSql(table)) {
 			executeCreateTableDdl(sql);
 		}
+	}
+
+	private boolean isOpen() {
+		return opened.get() && this.hikariDataSource != null && !this.hikariDataSource.isClosed()
+				&& this.jdbcTemplate != null;
 	}
 
 	@SuppressWarnings("SqlSourceToSinkFlow")

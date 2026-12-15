@@ -57,7 +57,7 @@ public abstract class AbstractServer implements Server {
 	/**
 	 * 运行标记.
 	 */
-	private final AtomicBoolean running = new AtomicBoolean(false);
+	private final AtomicBoolean run;
 
 	protected AbstractServer(String host, int port, ChannelHandler channelHandler, int bossCorePoolSize,
 			int workerCorePoolSize) {
@@ -66,6 +66,7 @@ public abstract class AbstractServer implements Server {
 		this.channelHandler = channelHandler;
 		this.bossCorePoolSize = bossCorePoolSize;
 		this.workerCorePoolSize = workerCorePoolSize;
+		this.run = new AtomicBoolean(false);
 	}
 
 	/**
@@ -78,8 +79,8 @@ public abstract class AbstractServer implements Server {
 	 * 启动(Bean单例存在资源竞争).
 	 */
 	@Override
-	public final void start() {
-		if (running.get()) {
+	public synchronized final void start() {
+		if (run.get()) {
 			log.error("【WebSocket-Server】 => 已启动服务监听，端口：{}", port);
 			return;
 		}
@@ -99,17 +100,16 @@ public abstract class AbstractServer implements Server {
 	 * 关闭(Bean单例存在资源竞争).
 	 */
 	@Override
-	public final void stop() {
-		if (running.compareAndExchange(true, false)) {
-			// 释放资源
-			if (ObjectUtils.isNotNull(boss)) {
-				boss.shutdownGracefully();
-			}
-			if (ObjectUtils.isNotNull(worker)) {
-				worker.shutdownGracefully();
-			}
-			log.info("优雅关闭，释放资源");
+	public synchronized final void stop() {
+		// 释放资源
+		if (ObjectUtils.isNotNull(boss)) {
+			boss.shutdownGracefully();
 		}
+		if (ObjectUtils.isNotNull(worker)) {
+			worker.shutdownGracefully();
+		}
+		run.set(false);
+		log.info("优雅关闭，释放资源");
 	}
 
 	/**
@@ -117,8 +117,8 @@ public abstract class AbstractServer implements Server {
 	 * @return true表示正在运行，false表示已停止
 	 */
 	@Override
-	public final boolean isRunning() {
-		return running.get();
+	public final boolean isRun() {
+		return run.get();
 	}
 
 	/**
@@ -131,7 +131,7 @@ public abstract class AbstractServer implements Server {
 				log.error("【WebSocket-Server】 => 启动失败，端口 {} 被占用", port);
 			}
 			else {
-				running.set(true);
+				run.set(true);
 				log.info("【WebSocket-Server】 => 启动成功，端口 {} 已绑定", port);
 			}
 		});

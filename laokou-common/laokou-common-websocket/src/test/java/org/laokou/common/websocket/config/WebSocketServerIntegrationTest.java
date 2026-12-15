@@ -168,11 +168,11 @@ class WebSocketServerIntegrationTest {
 		// Wait for server to be ready with polling (max 10 seconds)
 		int maxWaitMs = 10000;
 		int waitedMs = 0;
-		while (!server.isRunning() && waitedMs < maxWaitMs) {
+		while (!server.isRun() && waitedMs < maxWaitMs) {
 			Thread.sleep(100);
 			waitedMs += 100;
 		}
-		if (!server.isRunning()) {
+		if (!server.isRun()) {
 			throw new RuntimeException("Server failed to start within " + maxWaitMs + "ms");
 		}
 

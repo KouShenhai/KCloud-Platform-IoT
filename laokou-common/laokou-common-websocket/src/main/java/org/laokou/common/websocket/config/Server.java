@@ -40,9 +40,9 @@ public interface Server {
 	void stop();
 
 	/**
-	 * 是否正在运行.
-	 * @return true表示正在运行，false表示已停止
+	 * 是否运行.
+	 * @return true表示运行，false表示停止
 	 */
-	boolean isRunning();
+	boolean isRun();
 
 }
