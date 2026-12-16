@@ -27,5 +27,6 @@ out/
 *.pdb
 *.ilk
 
-# 运行时截图输出
+# 运行时截图输出与本地下载的 OCR 语言包
 output/
+tessdata/*.traineddata

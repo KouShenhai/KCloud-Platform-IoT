@@ -15,9 +15,9 @@
 | 步骤    | 目录                | 本步目标                                                 | 新增依赖               | 状态  |
 |-------|-------------------|------------------------------------------------------|--------------------|-----|
 | 第 1 步 | `step01_hello`    | 跑通 C++20 + CMake 编译运行，接收输入源参数并创建 `output/` 目录        | 无（零依赖）             | 已完成 |
-| 第 2 步 | `step02_capture`  | 打开 VGA 采集卡（`0`）或 RTSP 流，预览画面并按键/定时截图                 | OpenCV             | 待开始 |
-| 第 3 步 | `step03_ocr`      | 识别单张图片中的英文和数字（`eng` 模型 + 字符白名单）                      | Tesseract          | 待开始 |
-| 第 4 步 | `step04_pipeline` | 串联：实时截帧 → 裁剪 ROI / 灰度 / 二值化 → OCR 输出结果               | OpenCV + Tesseract | 待开始 |
+| 第 2 步 | `step02_capture`  | 打开本机屏幕 / 本地视频 / VGA 采集卡（`0`） / RTSP 流，预览并按键截图 | OpenCV             | 已完成 |
+| 第 3 步 | `step03_ocr`      | 识别单张图片中的英文和数字（`eng` 模型 + 字符白名单）                      | Tesseract          | 已完成 |
+| 第 4 步 | `step04_pipeline` | 串联：实时截帧 → 裁剪 ROI / 灰度 / 反色 / 二值化 → 定时 OCR 输出 | OpenCV + Tesseract | 已完成 |
 | 第 5 步 | `step05_iot`      | 工业增强：断流重连、配置文件、结果去重，对接 `KEdge-Gateway` / MQTT / HTTP | 按需                 | 待开始 |
 
 ## 当前目录结构
@@ -27,8 +27,15 @@ KOcr/
 ├── .gitignore            # 忽略 build/ 和 output/ 等生成文件
 ├── CMakeLists.txt        # CMake 构建配置（Windows / Linux 通用）
 ├── README.md             # 说明文档
-└── step01_hello/
-    └── main.cpp          # 第 1 步源码（零依赖）
+├── step01_hello/
+│   └── main.cpp          # 第 1 步源码（零依赖）
+├── step02_capture/
+│   └── main.cpp          # 第 2 步源码（OpenCV 预览与截图）
+├── step03_ocr/
+│   └── main.cpp          # 第 3 步源码（Tesseract 单图英文/数字识别）
+├── step04_pipeline/
+│   └── main.cpp          # 第 4 步源码（实时画面 + ROI + 预处理 + OCR）
+└── tessdata/             # 手动放入 eng.traineddata（已被 .gitignore 忽略）
 ```
 
 ## 第 1 步：编译与运行
@@ -90,6 +97,107 @@ cmake --build build -j
 - `SetConsoleOutputCP(CP_UTF8)`：让 Windows 控制台按 UTF-8 显示中文，避免乱码（Linux 下不会编译这行）。
 - `std::filesystem::create_directories("output")`：自动创建 `output/` 文件夹（已存在时不会报错），后续截图都放这里。
 
-## 下一步
+## 第 2 步：OpenCV 实时预览与截图
 
-确认第 1 步能正常编译运行后，再进入 **第 2 步**：安装 **OpenCV**，用不到 40 行代码打开 VGA 采集卡或 RTSP 实时画面并保存截图。
+`step02_capture` 支持 4 种输入源，**默认不传参数直接抓本机 Windows 屏幕**（没有摄像头和 RTSP 也能立刻练习）：
+
+- 默认 / `screen`：抓取本机 Windows 屏幕（预览自己屏幕时出现“画中画/套娃”属正常现象，把预览窗拖到角落即可）。
+- `test.mp4`：打开本地视频文件。
+- `0`：打开 VGA-USB 采集卡或摄像头。
+- `rtsp://...`：打开 RTSP 视频流。
+
+### Windows + CLion 准备步骤（只需做一次）
+
+1. **下载 OpenCV 官方预编译包**：打开 [OpenCV GitHub Releases](https://github.com/opencv/opencv/releases)，下载最新 **OpenCV 4.x 正式版** 的 `opencv-4.x.x-windows.exe`（不要下 alpha/beta 预览版）。
+2. **解压到 `D:\`**：双击运行，把解压目录填为 `D:\`（解压后会得到 `D:\opencv\build` 文件夹）。
+3. **配置运行时 DLL 环境变量**：把 `D:\opencv\build\x64\vc16\bin` 加入系统环境变量 `PATH`（否则运行时会报找不到 DLL，退出码 `0xC0000135`），加完后**重启 CLion**。
+4. **把 CLion 工具链切到 Visual Studio**（因为 OpenCV 官方包只支持 MSVC，不支持 MinGW）：
+   - 打开 `Settings -> Build, Execution, Deployment -> Toolchains`
+   - 点击 `+` 添加 **Visual Studio**，架构选 `amd64`，把它拖到列表最上面（设为默认）
+   - 点击 `Tools -> CMake -> Reset Cache and Reload Project`
+   - 看到 CMake 控制台打印 `已找到 OpenCV 4.x.x` 即成功。
+
+*(Linux / Ubuntu 虚拟机只需执行 `sudo apt install -y libopencv-dev`，再重新运行 `cmake` 即可。)*
+
+### 运行与截图
+
+在 CLion 右上角把运行目标切换为 `step02_capture` 并点击运行（或在终端执行 `step02_capture.exe`）：
+
+- 点击弹出的预览窗口使其获得焦点
+- 按 **`S`** 或 **`空格`** 保存截图到 `output/capture_001.png`
+- 按 **`Q`** 或 **`ESC`**（或点右上角 `X`）退出
+
+## 第 3 步：Tesseract 识别单张图片（英文 + 数字）
+
+为保证高性能，`step03_ocr` 采用 **C++ 进程内直接调用 `tesseract::TessBaseAPI`**（零临时文件、不启动外部进程，模型常驻内存，第 4 步可直接复用）。
+
+### 准备步骤（只需做一次）
+
+#### Windows + CLion（推荐 `vcpkg`）
+
+1. **安装 `vcpkg` 并编译 Tesseract**（在 PowerShell 中执行，首次编译约 5~15 分钟）：
+   ```powershell
+   cd D:\
+   git clone https://github.com/microsoft/vcpkg.git
+   .\vcpkg\bootstrap-vcpkg.bat
+   # 如果 Windows 用户名含中文，先临时把 TEMP/TMP 指到纯英文目录，避免 MSVC D8050 报错
+   $env:TEMP = "D:\vcpkg\tmp"; $env:TMP = "D:\vcpkg\tmp"
+   .\vcpkg\vcpkg.exe install 'tesseract[core]:x64-windows' --clean-buildtrees-after-build
+   ```
+2. **下载英文轻量模型 `eng.traineddata`**（约 4 MB，速度快）：  
+   从 https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata 下载，保存到 `KOcr/tessdata/eng.traineddata`。
+3. **在 CLion 中关联 `vcpkg`**：
+   - 打开 `Settings -> Build, Execution, Deployment -> CMake`
+   - 在 `CMake options` 里填入：
+     ```text
+     -DCMAKE_TOOLCHAIN_FILE=D:/vcpkg/scripts/buildsystems/vcpkg.cmake
+     ```
+   - 点 `OK` 后执行 `Tools -> CMake -> Reset Cache and Reload Project`，看到 `已找到 Tesseract，已启用 step03_ocr` 即成功（`vcpkg` 会自动把依赖 DLL 复制到输出目录，无需手动配 `PATH`）。
+
+#### Linux / Ubuntu 虚拟机
+
+```bash
+sudo apt install -y libtesseract-dev tesseract-ocr-eng pkg-config
+```
+
+### 运行与测试
+
+在 CLion 右上角切换为 **`step03_ocr`** 并点击运行：
+
+- **不传参数（推荐首次运行）**：自动生成一张干净的白底黑字测试图 `output/sample_ocr.png` 并识别，同时打印模型加载耗时和单次识别耗时。
+- **识别自己的图片**：传入图片路径即可，例如：
+  ```powershell
+  .\step03_ocr.exe output\capture_001.png
+  ```
+
+## 第 4 步：实时画面 + ROI 裁剪 + 预处理 + OCR
+
+`step04_pipeline` 把前两步串成了完整链路，并加入了工业场景最常用的 4 个优化：
+
+1. **ROI 裁剪**：只识别绿色框内的区域（支持启动传参 `x,y,w,h` 或按 `R` 用鼠标实时框选）。
+2. **图像预处理**：灰度 → 小字自动放大 2 倍 → **深色背景自动反色**（兼容深色模式与黑底工控仪表盘）→ Otsu 二值化 → 四周加白边。
+3. **定时抽帧 + 画面变化检测**：默认每 `500 ms` 检查一次，ROI 画面无变化直接跳过 OCR（几乎零 CPU 占用），识别文本未变化不重复刷屏。
+4. **模型常驻内存**：Tesseract 只初始化一次，RTSP 模式下默认设置 `CAP_PROP_BUFFERSIZE = 1` 降低延迟。
+
+### 运行方式
+
+在 CLion 中点 `Tools -> CMake -> Reload CMake Project`，右上角切换为 **`step04_pipeline`** 并运行：
+
+```powershell
+# 1. 默认：抓取本机 Windows 屏幕，每 500ms 检测一次
+.\step04_pipeline.exe
+
+# 2. 指定输入源、固定 ROI（x,y,w,h）和间隔（毫秒）
+.\step04_pipeline.exe 0 100,200,400,120 300
+.\step04_pipeline.exe rtsp://127.0.0.1:18554/live/test 100,200,400,120
+
+# 3. 单张图片快速测试（不弹窗，直接打印识别结果）
+.\step04_pipeline.exe output\capture_001.png 100,200,400,120
+```
+
+### 预览窗口快捷键（先点击窗口获得焦点）
+
+- **`R`**：用鼠标重新框选 ROI 区域（拖完按回车确认，按 `C` 取消），终端会打印 `x,y,w,h` 坐标。
+- **`空格`**：忽略间隔与变化检测，立刻强制识别一次。
+- **`S`**：同时保存当前原图（`output/frame_001.png`）和预处理后的 ROI 图（`output/roi_001.png`），方便排查识别不准的问题。
+- **`Q` / `ESC` / 点 `X`**：退出。
