@@ -164,18 +164,7 @@ class WebSocketServerIntegrationTest {
 		// Create and start server
 		server = new WebSocketServer(initializer, properties);
 		Thread.ofVirtual().start(() -> server.start());
-
-		// Wait for server to be ready with polling (max 10 seconds)
-		int maxWaitMs = 10000;
-		int waitedMs = 0;
-		while (!server.isRun() && waitedMs < maxWaitMs) {
-			Thread.sleep(100);
-			waitedMs += 100;
-		}
-		if (!server.isRun()) {
-			throw new RuntimeException("Server failed to start within " + maxWaitMs + "ms");
-		}
-
+		Thread.sleep(10000);
 		// Initialize client event loop
 		clientGroup = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
 	}

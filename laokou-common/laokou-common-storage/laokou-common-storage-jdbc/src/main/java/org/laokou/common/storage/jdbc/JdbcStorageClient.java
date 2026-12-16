@@ -27,8 +27,6 @@ import org.laokou.common.storage.core.model.TableDefinition;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-
 /**
  * 基于 HikariCP + Spring JdbcTemplate 的通用 JDBC 存储客户端实现.
  *
@@ -41,7 +39,7 @@ public class JdbcStorageClient implements StorageClient {
 
 	private final JdbcDialect dialect;
 
-	private final AtomicBoolean opened;
+	private volatile boolean opened;
 
 	private volatile JdbcTemplate jdbcTemplate;
 
@@ -50,7 +48,6 @@ public class JdbcStorageClient implements StorageClient {
 	public JdbcStorageClient(StorageConfig config, JdbcDialect dialect) {
 		this.config = config;
 		this.dialect = dialect;
-		this.opened = new AtomicBoolean(false);
 	}
 
 	@Override
@@ -62,7 +59,7 @@ public class JdbcStorageClient implements StorageClient {
 		try {
 			this.jdbcTemplate = new JdbcTemplate(dataSource, false);
 			this.hikariDataSource = dataSource;
-			this.opened.set(true);
+			this.opened = true;
 			log.info("JDBC 存储数据源打开成功，type=[{}], id=[{}], url=[{}]", dialect.getType(), config.getId(),
 					dataSource.getJdbcUrl());
 		}
@@ -76,7 +73,7 @@ public class JdbcStorageClient implements StorageClient {
 
 	@Override
 	public synchronized void close() {
-		this.opened.set(false);
+		this.opened = false;
 		this.jdbcTemplate = null;
 		HikariDataSource dataSource = this.hikariDataSource;
 		this.hikariDataSource = null;
@@ -99,7 +96,7 @@ public class JdbcStorageClient implements StorageClient {
 	}
 
 	private boolean isOpen() {
-		return opened.get() && this.hikariDataSource != null && !this.hikariDataSource.isClosed()
+		return opened && this.hikariDataSource != null && !this.hikariDataSource.isClosed()
 				&& this.jdbcTemplate != null;
 	}
 

@@ -26,7 +26,6 @@ import org.laokou.common.i18n.util.ObjectUtils;
 
 import java.io.IOException;
 import java.net.ServerSocket;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * @author laokou
@@ -55,9 +54,9 @@ public abstract class AbstractServer implements Server {
 	protected volatile EventLoopGroup worker;
 
 	/**
-	 * 运行标记.
+	 * 启动标识.
 	 */
-	private final AtomicBoolean run;
+	private volatile boolean started;
 
 	protected AbstractServer(String host, int port, ChannelHandler channelHandler, int bossCorePoolSize,
 			int workerCorePoolSize) {
@@ -66,7 +65,6 @@ public abstract class AbstractServer implements Server {
 		this.channelHandler = channelHandler;
 		this.bossCorePoolSize = bossCorePoolSize;
 		this.workerCorePoolSize = workerCorePoolSize;
-		this.run = new AtomicBoolean(false);
 	}
 
 	/**
@@ -80,7 +78,7 @@ public abstract class AbstractServer implements Server {
 	 */
 	@Override
 	public synchronized final void start() {
-		if (run.get()) {
+		if (this.started) {
 			log.error("【WebSocket-Server】 => 已启动服务监听，端口：{}", port);
 			return;
 		}
@@ -101,6 +99,7 @@ public abstract class AbstractServer implements Server {
 	 */
 	@Override
 	public synchronized final void stop() {
+		this.started = false;
 		// 释放资源
 		if (ObjectUtils.isNotNull(boss)) {
 			boss.shutdownGracefully();
@@ -108,17 +107,7 @@ public abstract class AbstractServer implements Server {
 		if (ObjectUtils.isNotNull(worker)) {
 			worker.shutdownGracefully();
 		}
-		run.set(false);
 		log.info("优雅关闭，释放资源");
-	}
-
-	/**
-	 * 是否正在运行.
-	 * @return true表示正在运行，false表示已停止
-	 */
-	@Override
-	public final boolean isRun() {
-		return run.get();
 	}
 
 	/**
@@ -131,7 +120,7 @@ public abstract class AbstractServer implements Server {
 				log.error("【WebSocket-Server】 => 启动失败，端口 {} 被占用", port);
 			}
 			else {
-				run.set(true);
+				this.started = true;
 				log.info("【WebSocket-Server】 => 启动成功，端口 {} 已绑定", port);
 			}
 		});
