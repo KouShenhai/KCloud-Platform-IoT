@@ -13,5 +13,6 @@ pkg-config --modversion opencv4
 
 ```shell
 sudo apt install cmake
-cmake .. && make
+make clean
+cmake .. && make -j
 ```

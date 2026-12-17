@@ -21,6 +21,9 @@ project(KOcr LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(OpenCV REQUIRED)
-
 add_executable(ocr src/ocr.cpp)
+
+# OpenCV依赖
+find_package(OpenCV REQUIRED)
+target_include_directories(ocr PRIVATE ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(ocr PRIVATE ${OpenCV_LIBS})
