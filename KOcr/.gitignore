@@ -20,13 +20,5 @@ cmake-build-*/
 out/
 .vs/
 
-# 编译生成的二进制与中间文件
-*.exe
-*.obj
-*.o
-*.pdb
-*.ilk
-
-# 运行时截图输出与本地下载的 OCR 语言包
+# 本地输出
 output/
-tessdata/*.traineddata
