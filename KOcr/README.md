@@ -1,9 +1,11 @@
-# Ubuntu 24.04
+# OCR
 
-## 协议
+## Ubuntu 24.04
+
+### 协议
 - `视频采集卡`把模拟 `VGA 信号`转换为标准 `USB 视频流`（`UVC 协议`）
 
-## 环境
+### 环境
 
 ```shell
 sudo apt install v4l-utils
@@ -13,8 +15,6 @@ ls -l /dev/video*
 v4l2-ctl -d /dev/video1 --list-formats-ext
 ```
 
-## OpenCV
-
 ```shell
 # 安装OpenCV
 sudo apt update
@@ -23,7 +23,7 @@ sudo apt install -y libopencv-dev
 pkg-config --modversion opencv4
 ```
 
-## 构建
+### 构建
 
 ```shell
 sudo apt install cmake
@@ -33,9 +33,9 @@ cmake .. && make -j
 ./ocr
 ```
 
-# Ubuntu 20.04
+## Ubuntu 20.04
 
-## 安装
+### 安装
 
 ```shell
 # 升级cmake

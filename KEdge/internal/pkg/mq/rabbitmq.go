@@ -25,7 +25,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/pkg/config"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/pkg/config"
 	amqp "github.com/rabbitmq/amqp091-go"
 	"go.uber.org/zap"
 )

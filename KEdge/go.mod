@@ -1,4 +1,4 @@
-module github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway
+module github.com/KouShenhai/KCloud-Platform-IoT/KEdge
 
 go 1.26.2
 

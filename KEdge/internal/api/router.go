@@ -1,9 +1,9 @@
 package api
 
 import (
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/api/iot"
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/api/middlewares"
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/api/sys"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/api/iot"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/api/middlewares"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/api/sys"
 	"github.com/cloudwego/hertz/pkg/app/server"
 )
 

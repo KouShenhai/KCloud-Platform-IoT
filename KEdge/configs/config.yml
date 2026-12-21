@@ -19,7 +19,7 @@ server:
 
 db:
   sqlite:
-    url: jdbc:sqlite:db/kedge-gateway.db
+    url: jdbc:sqlite:db/KEdge.db
 
 mq:
   rabbitmq:

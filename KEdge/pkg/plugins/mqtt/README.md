@@ -5,7 +5,7 @@
 	// 加载插件
 	err = pm.Load(
 		"mqtt",
-		"D:\\laokou\\KCloud-Platform-IoT\\KEdge-Gateway\\pkg\\plugins\\mqtt\\mqtt_parser.wasm",
+		"D:\\laokou\\KCloud-Platform-IoT\\KEdge\\pkg\\plugins\\mqtt\\mqtt_parser.wasm",
 	)
 	if err != nil {
 		panic(err)

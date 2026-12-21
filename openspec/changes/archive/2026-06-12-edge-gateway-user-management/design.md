@@ -1,6 +1,6 @@
 ## Context
 
-边缘网关（KEdge-Gateway）是一个轻量级 Go 服务，运行在 IoT 边缘节点，使用 Hertz HTTP 框架对外暴露 REST API，通过 JWT 实现认证。当前用户凭据硬编码在 `auth.go` 中（admin/admin123），无法动态管理用户，存在安全风险。前端 edgeGatewayUI 基于 Umi Max + Ant Design Pro 构建。
+边缘网关（KEdge）是一个轻量级 Go 服务，运行在 IoT 边缘节点，使用 Hertz HTTP 框架对外暴露 REST API，通过 JWT 实现认证。当前用户凭据硬编码在 `auth.go` 中（admin/admin123），无法动态管理用户，存在安全风险。前端 edgeGatewayUI 基于 Umi Max + Ant Design Pro 构建。
 
 本次变更在不引入外部数据库依赖的前提下，于边缘侧实现完整的用户 CRUD 管理能力，用户数据持久化到本地 YAML 文件。
 

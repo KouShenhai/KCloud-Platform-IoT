@@ -27,7 +27,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/model"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/model"
 	"github.com/google/uuid"
 	"gopkg.in/yaml.v3"
 )

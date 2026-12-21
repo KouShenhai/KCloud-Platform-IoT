@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/repository"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/repository"
 	"github.com/cloudwego/hertz/pkg/app"
 )
 

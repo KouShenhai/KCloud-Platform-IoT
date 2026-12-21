@@ -23,9 +23,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/model"
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/repository"
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/util"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/model"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/repository"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/util"
 	"github.com/cloudwego/hertz/pkg/app"
 	"golang.org/x/crypto/bcrypt"
 )

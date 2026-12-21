@@ -23,8 +23,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/model"
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/repository"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/model"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/repository"
 	"github.com/cloudwego/hertz/pkg/app"
 )
 

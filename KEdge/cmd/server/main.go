@@ -20,9 +20,9 @@ package main
 import (
 	"log"
 
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/api"
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/pkg/config"
-	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge-Gateway/internal/repository"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/api"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/pkg/config"
+	"github.com/KouShenhai/KCloud-Platform-IoT/KEdge/internal/repository"
 	"github.com/cloudwego/hertz/pkg/app/server"
 )
 

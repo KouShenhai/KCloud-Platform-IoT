@@ -9,9 +9,9 @@ go mod tidy
 #### Windows
 ```shell
 cd cmd/server
-go run main.go -c D:\laokou\KCloud-Platform-IoT\KEdge-Gateway\configs
+go run main.go -c D:\laokou\KCloud-Platform-IoT\KEdge\configs
 go build -o app.exe main.go
-app.exe -c D:\laokou\KCloud-Platform-IoT\KEdge-Gateway\configs
+app.exe -c D:\laokou\KCloud-Platform-IoT\KEdge\configs
 ```
 
 #### Linux
