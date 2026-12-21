@@ -19,7 +19,7 @@ public:
     }
 
     // 返回只读共享指针：多个 HTTP 客户端共享同一块内存，零拷贝
-    FramePtr wait_next(uint64_t& last_id, std::stop_token st) const {
+    FramePtr wait_next(uint64_t& last_id, const std::stop_token& st) const {
         if (st.stop_requested()) {
             return nullptr;
         }
