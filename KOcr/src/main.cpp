@@ -1,5 +1,6 @@
 #include <opencv2/opencv.hpp>
-#include <array>
+#include "util/httplib.h"
+#include "core/frame_hub.h"
 #include <string>
 #include <iostream>
 #include <csignal>
@@ -39,7 +40,19 @@ int main() {
                              static_cast<int>(cap.get(cv::CAP_PROP_FRAME_HEIGHT)),
                              cap.get(cv::CAP_PROP_FPS));
 
+    // 帧
+    FrameHub frameHub;
+
+    // 统一取消源【控制采集线程、所有 HTTP 流线程与服务退出】
+    std::stop_source stop_src;
+
     return 0;
 }
+
+//void capture_loop(const std::stop_token& jst,
+//                  const std::stop_token& app_jst,
+//                  cv::VideoCapture& cap) {
+//
+//}
 
 

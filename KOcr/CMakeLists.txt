@@ -21,11 +21,12 @@ set(CMAKE_CXX_STANDARD 20)          # 用 C++20
 set(CMAKE_CXX_STANDARD_REQUIRED ON) # 必须是 C++20，不支持就报错
 set(CMAKE_CXX_EXTENSIONS OFF)       # 严格标准模式，不用编译器扩展
 
-add_executable(ocr src/ocr.cpp)
+add_executable(ocr src/main.cpp)
 
 # 增加OpenCV依赖
 find_package(OpenCV REQUIRED)
+find_package(Threads REQUIRED)
 # 去 OpenCV 的头文件目录搜索 #include <opencv2/opencv.hpp>
 target_include_directories(ocr PRIVATE ${OpenCV_INCLUDE_DIRS})
 # 链接 OpenCV 的库文件（.so）
-target_link_libraries(ocr PRIVATE ${OpenCV_LIBS})
+target_link_libraries(ocr PRIVATE ${OpenCV_LIBS} Threads::Threads)
