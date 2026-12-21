@@ -2,5 +2,6 @@
   "deviceSn": "KOCR10000",
   "device": "/dev/video1",
   "host": "0.0.0.0",
-  "port": 9527
+  "port": 9527,
+  "maxStreamNum": 10
 }
