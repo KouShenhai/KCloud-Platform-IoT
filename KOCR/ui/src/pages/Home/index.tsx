@@ -1,18 +1,17 @@
-import Guide from '@/components/Guide';
-import { trim } from '@/utils/format';
-import { PageContainer } from '@ant-design/pro-components';
-import { useModel } from '@umijs/max';
-import styles from './index.less';
+import { getIntl } from '@@/exports';
+import React from 'react';
+import './index.less';
+
+const t = (id: string, values?: Record<string, any>) => {
+	return getIntl().formatMessage({ id }, values);
+};
 
 const HomePage: React.FC = () => {
-  const { name } = useModel('global');
-  return (
-    <PageContainer ghost>
-      <div className={styles.container}>
-        <Guide name={trim(name)} />
-      </div>
-    </PageContainer>
-  );
+	return (
+		<>
+
+		</>
+	);
 };
 
 export default HomePage;
