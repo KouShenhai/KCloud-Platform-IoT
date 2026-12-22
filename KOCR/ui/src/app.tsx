@@ -9,9 +9,6 @@ import {
 	getRefreshToken,
 	setToken,
 } from '@/access';
-import { listUserTreeMenu } from '@/services/admin/menu';
-import { getUserProfile } from '@/services/admin/user';
-import {logout, refresh, refreshByAuthorizationCode} from '@/services/auth/auth';
 import { history, SelectLang } from '@@/exports';
 import { RunTimeLayoutConfig } from '@@/plugin-layout/types';
 import {
@@ -277,10 +274,6 @@ export const layout: RunTimeLayoutConfig = ({ initialState }: any) => {
 										if (refreshTimeoutRef) {
 											clearTimeout(refreshTimeoutRef);
 										}
-										logout().finally(() => {
-											clearToken();
-											history.push('/login');
-										});
 									},
 								},
 							],
