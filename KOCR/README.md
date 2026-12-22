@@ -1,4 +1,4 @@
-# OCR
+# KOCR
 
 ## Ubuntu 24.04
 

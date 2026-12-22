@@ -14,8 +14,10 @@ using json = nlohmann::json;
 volatile std::sig_atomic_t g_signal_status = 0;
 
 struct AppConfig {
-    std::string deviceSn = "KOCR10000";
-    std::string device = "/dev/video1";
+    std::string tenantCode = "laokouyun";
+    std::string gatewaySn = "KOCR10000";
+    std::string deviceSn = "HHL10000";
+    std::string device = "/dev/video0";
     std::string host = "0.0.0.0";
     int port = 9527;
     int maxStreamNum = 10;
@@ -25,7 +27,7 @@ void handle_signal(int sig) {
     g_signal_status = sig;
 }
 
-void capture_loop(std::stop_token app_st,
+void capture_loop(const std::stop_token& app_st,
                   cv::VideoCapture& capture,
                   FrameHub& frame_hub) {
     cv::Mat raw_frame;
@@ -63,6 +65,8 @@ AppConfig load_config(const std::string& path) {
     }
     try {
         json j = json::parse(file);
+        cfg.tenantCode = j.value("tenantCode", cfg.tenantCode);
+        cfg.gatewaySn = j.value("gatewaySn", cfg.gatewaySn);
         cfg.deviceSn = j.value("deviceSn", cfg.deviceSn);
         cfg.device = j.value("device", cfg.device);
         cfg.host   = j.value("host", cfg.host);
@@ -76,7 +80,9 @@ AppConfig load_config(const std::string& path) {
 
 int main() {
     AppConfig cfg = load_config("config.json");
-    std::cout << std::format("deviceSn: {}, device: {}, host: {}, port: {}, maxStreamNum:{}\n",
+    std::cout << std::format("tenantCode: {}, gatewaySn: {}, deviceSn: {}, device: {}, host: {}, port: {}, maxStreamNum:{}\n",
+                             cfg.tenantCode,
+                             cfg.gatewaySn,
                              cfg.deviceSn,
                              cfg.device,
                              cfg.host,
@@ -122,7 +128,7 @@ int main() {
     });
 
     // 关闭信号监听
-    std::jthread signal_watcher([&](std::stop_token jst) {
+    std::jthread signal_watcher([&](const std::stop_token& jst) {
         while (!jst.stop_requested()) {
             if (g_signal_status != 0) {
                 stop_src.request_stop();
@@ -151,6 +157,7 @@ int main() {
     // 防止死连接永久锁死线程
     http_server.set_write_timeout(5, 0);
 
+    // 视频流
     http_server.Get("/api/v1/stream", [&frame_hub, &stop_src, &active_streams, &cfg](const httplib::Request&, httplib::Response& res) {
         // 连接数限流，防止打满线程池
         if (active_streams.load(std::memory_order_relaxed) >= cfg.maxStreamNum) {

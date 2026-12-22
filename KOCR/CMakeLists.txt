@@ -26,7 +26,7 @@ add_executable(ocr src/main.cpp)
 # 增加OpenCV依赖
 find_package(OpenCV REQUIRED)
 find_package(Threads REQUIRED)
-# 去 OpenCV 的头文件目录搜索 #include <opencv2/opencv.hpp>
+# 根据 OpenCV 的头文件目录搜索 #include <opencv2/opencv.hpp>
 target_include_directories(ocr PRIVATE ${OpenCV_INCLUDE_DIRS})
 # 链接 OpenCV 的库文件（.so）
 target_link_libraries(ocr PRIVATE ${OpenCV_LIBS} Threads::Threads)
