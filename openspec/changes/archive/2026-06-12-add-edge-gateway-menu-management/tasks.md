@@ -1,6 +1,6 @@
 ## 1. Current Structure and OpenSpec
 
-- [x] 1.1 Review the `KEdge-Gateway` Go/Hertz route, local repository, auth middleware, and startup initialization patterns.
+- [x] 1.1 Review the `KEdge` Go/Hertz route, local repository, auth middleware, and startup initialization patterns.
 - [x] 1.2 Review the `edgeGatewayUI` Umi Max route, access, request, and user management page patterns.
 - [x] 1.3 Create the edge gateway menu management proposal, design, spec, and implementation task list.
 
@@ -24,8 +24,8 @@
 
 ## 4. Documentation and Verification
 
-- [x] 4.1 Update `KEdge-Gateway/README.md` with menu APIs, default menus, and data file behavior.
+- [x] 4.1 Update `KEdge/README.md` with menu APIs, default menus, and data file behavior.
 - [x] 4.2 Update `edgeGatewayUI/README.adoc` with the menu page and admin access requirement.
-- [x] 4.3 Run `go test ./...` or an equivalent `KEdge-Gateway` compile check.
+- [x] 4.3 Run `go test ./...` or an equivalent `KEdge` compile check.
 - [x] 4.4 Run an edgeGatewayUI type check or build.
 - [x] 4.5 Manually verify the main flows: default menu initialization, tree query, create, edit, protected delete, status toggle, admin access, and operator rejection.

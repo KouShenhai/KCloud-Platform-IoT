@@ -31,9 +31,9 @@
 
 ## Impact
 
-- 后端：新增 `KEdge-Gateway/internal/model/menu.go`、`internal/repository/menu.go`、`internal/api/sys/menu.go`，修改 `internal/api/router.go` 和 `cmd/server/main.go`。
+- 后端：新增 `KEdge/internal/model/menu.go`、`internal/repository/menu.go`、`internal/api/sys/menu.go`，修改 `internal/api/router.go` 和 `cmd/server/main.go`。
 - 前端：新增 `edgeGatewayUI/src/services/menu.ts`、`edgeGatewayUI/src/pages/MenuManagement/index.tsx`，修改 `edgeGatewayUI/config/routes.ts` 和 `edgeGatewayUI/src/access.ts`。
-- 数据文件：新增运行时文件 `KEdge-Gateway/data/menus.yaml`，应作为边缘节点本地数据，不提交生产内容。
+- 数据文件：新增运行时文件 `KEdge/data/menus.yaml`，应作为边缘节点本地数据，不提交生产内容。
 - API：新增 `/api/v1/menus*` 路径，不破坏已有 `/api/v1/users*`、`/api/v1/devices*`、`/api/v1/login`。
 - 依赖：不新增 Go 或前端依赖，继续使用当前 Hertz、YAML、Umi Max 和 Ant Design Pro 依赖。
 - 微服务影响：仅影响边缘网关 Go 服务和边缘网关前端，不触碰主平台 Java DDD COLA 服务。

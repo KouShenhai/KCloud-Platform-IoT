@@ -1,21 +1,21 @@
 ## 1. 后端 — 依赖与基础准备
 
-- [ ] 1.1 在 `KEdge-Gateway/go.mod` 中添加 `golang.org/x/crypto` 依赖，运行 `go mod tidy`
-- [x] 1.2 创建 `KEdge-Gateway/data/` 目录（存放 users.yaml），在 `.gitignore` 中添加 `data/users.yaml`（生产数据不提交）
+- [ ] 1.1 在 `KEdge/go.mod` 中添加 `golang.org/x/crypto` 依赖，运行 `go mod tidy`
+- [x] 1.2 创建 `KEdge/data/` 目录（存放 users.yaml），在 `.gitignore` 中添加 `data/users.yaml`（生产数据不提交）
 
 ## 2. 后端 — 用户数据模型
 
-- [x] 2.1 创建 `KEdge-Gateway/internal/model/user.go`，定义 `User` 结构体（ID、Username、PasswordHash、Role、Status、CreatedAt、UpdatedAt）及角色/状态常量（admin/operator、active/disabled）
+- [x] 2.1 创建 `KEdge/internal/model/user.go`，定义 `User` 结构体（ID、Username、PasswordHash、Role、Status、CreatedAt、UpdatedAt）及角色/状态常量（admin/operator、active/disabled）
 
 ## 3. 后端 — 用户存储层
 
-- [x] 3.1 创建 `KEdge-Gateway/internal/repository/user.go`，实现 `UserRepository`，包含：内存 `map[string]*models.User` + `sync.RWMutex`、`Create`、`List`（支持 keyword/page/pageSize）、`GetByID`、`GetByUsername`、`Update`、`Delete`、`UpdatePassword` 方法
+- [x] 3.1 创建 `KEdge/internal/repository/user.go`，实现 `UserRepository`，包含：内存 `map[string]*models.User` + `sync.RWMutex`、`Create`、`List`（支持 keyword/page/pageSize）、`GetByID`、`GetByUsername`、`Update`、`Delete`、`UpdatePassword` 方法
 - [x] 3.2 实现 YAML 持久化：`loadFromFile(path string)`（启动加载）和 `saveToFile(path string)`（原子写：先写临时文件再 rename）
 - [x] 3.3 实现 `InitDefaultAdmin(path string)` 函数：检查文件是否存在，不存在则创建 bcrypt hash 的 admin 用户并写入 YAML；存在则从 YAML 加载到内存
 
 ## 4. 后端 — 用户管理 API Handler
 
-- [x] 4.1 创建 `KEdge-Gateway/internal/api/sys/user.go`，实现以下 Handler 函数：
+- [x] 4.1 创建 `KEdge/internal/api/sys/user.go`，实现以下 Handler 函数：
   - `CreateUser`（POST /api/v1/users）：参数校验、用户名唯一性检查、bcrypt 密码哈希、调用 repository.Create
   - `ListUsers`（GET /api/v1/users）：解析 keyword/page/pageSize 查询参数，调用 repository.List，响应不含 PasswordHash
   - `GetUser`（GET /api/v1/users/:id）：调用 repository.GetByID，404 处理
@@ -25,18 +25,18 @@
 
 ## 5. 后端 — 登录逻辑改造
 
-- [x] 5.1 修改 `KEdge-Gateway/internal/api/sys/auth.go`：将硬编码凭据验证替换为调用 `UserRepository.GetByUsername`，使用 `bcrypt.CompareHashAndPassword` 验证密码，检查账户 status（disabled 返回 403）
-- [x] 5.2 修改 `KEdge-Gateway/internal/utils/` JWT 生成函数（或新增重载），使 JWT Claims 中包含 `userId`、`username`、`role` 三个字段
-- [x] 5.3 更新 `KEdge-Gateway/internal/api/middlewares/` 的 AuthMiddleware：从 JWT Claims 中解析 `role`，注入到 RequestContext 以供 Handler 使用
+- [x] 5.1 修改 `KEdge/internal/api/sys/auth.go`：将硬编码凭据验证替换为调用 `UserRepository.GetByUsername`，使用 `bcrypt.CompareHashAndPassword` 验证密码，检查账户 status（disabled 返回 403）
+- [x] 5.2 修改 `KEdge/internal/utils/` JWT 生成函数（或新增重载），使 JWT Claims 中包含 `userId`、`username`、`role` 三个字段
+- [x] 5.3 更新 `KEdge/internal/api/middlewares/` 的 AuthMiddleware：从 JWT Claims 中解析 `role`，注入到 RequestContext 以供 Handler 使用
 
 ## 6. 后端 — 路由注册与角色权限中间件
 
-- [x] 6.1 创建 `KEdge-Gateway/internal/api/middlewares/admin.go`，实现 `AdminOnlyMiddleware`：检查 RequestContext 中的 role，非 admin 返回 HTTP 403
-- [x] 6.2 修改 `KEdge-Gateway/internal/api/router.go`，注册用户管理路由：GET /api/v1/users 需 JWT 认证，POST/PUT/DELETE /api/v1/users 需 JWT 认证 + AdminOnly 中间件
+- [x] 6.1 创建 `KEdge/internal/api/middlewares/admin.go`，实现 `AdminOnlyMiddleware`：检查 RequestContext 中的 role，非 admin 返回 HTTP 403
+- [x] 6.2 修改 `KEdge/internal/api/router.go`，注册用户管理路由：GET /api/v1/users 需 JWT 认证，POST/PUT/DELETE /api/v1/users 需 JWT 认证 + AdminOnly 中间件
 
 ## 7. 后端 — 启动初始化集成
 
-- [x] 7.1 修改 `KEdge-Gateway/cmd/main.go`（或入口文件），在服务启动时调用 `InitDefaultAdmin("data/users.yaml")`，完成用户数据加载/初始化
+- [x] 7.1 修改 `KEdge/cmd/main.go`（或入口文件），在服务启动时调用 `InitDefaultAdmin("data/users.yaml")`，完成用户数据加载/初始化
 
 ## 8. 前端 — API 服务层
 
@@ -75,5 +75,5 @@
 
 ## 12. 文档更新
 
-- [x] 12.1 更新 `KEdge-Gateway/README.md`，说明用户管理 API 接口清单及默认凭据说明
+- [x] 12.1 更新 `KEdge/README.md`，说明用户管理 API 接口清单及默认凭据说明
 - [x] 12.2 更新 `edgeGatewayUI/README.adoc`，说明用户管理页面的访问权限要求

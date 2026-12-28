@@ -114,12 +114,22 @@ public final class NettyMqttClient implements MqttClient {
 
 	@Override
 	public void connect() {
-		ClientState s = state.get();
-		if (s == ClientState.CONNECTED || s == ClientState.CONNECTING) {
-			return;
-		}
-		if (state.compareAndSet(s, ClientState.CONNECTING)) {
-			doConnect();
+		// 自旋
+		while (true) {
+			ClientState s = state.get();
+			if (s == ClientState.CONNECTED || s == ClientState.CONNECTING) {
+				return;
+			}
+			if (state.compareAndSet(s, ClientState.CONNECTING)) {
+				try {
+					doConnect();
+				}
+				catch (Throwable ex) {
+					state.compareAndSet(ClientState.CONNECTING, ClientState.DISCONNECTED);
+					throw ex;
+				}
+				return;
+			}
 		}
 	}
 
@@ -130,6 +140,7 @@ public final class NettyMqttClient implements MqttClient {
 		pauseInflight();
 		closeChannel();
 		this.timer.stop();
+		log.info("【Netty-MQTT-Client】 => 断开连接 MQTT Broker");
 	}
 
 	@Override

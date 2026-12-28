@@ -19,7 +19,6 @@ package org.laokou.common.storage.jdbc;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.laokou.common.i18n.common.exception.BizException;
 import org.laokou.common.storage.core.StorageClient;
@@ -34,23 +33,54 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * @author laokou
  */
 @Slf4j
-@RequiredArgsConstructor
 public class JdbcStorageClient implements StorageClient {
 
 	private final StorageConfig config;
 
 	private final JdbcDialect dialect;
 
+	private volatile boolean opened;
+
 	private volatile JdbcTemplate jdbcTemplate;
 
-	@Override
-	public void open() {
+	private volatile HikariDataSource hikariDataSource;
 
+	public JdbcStorageClient(StorageConfig config, JdbcDialect dialect) {
+		this.config = config;
+		this.dialect = dialect;
 	}
 
 	@Override
-	public void close() {
+	public synchronized void open() {
+		if (isOpen()) {
+			return;
+		}
+		HikariDataSource dataSource = createHikariDataSource();
+		try {
+			this.jdbcTemplate = new JdbcTemplate(dataSource, false);
+			this.hikariDataSource = dataSource;
+			this.opened = true;
+			log.info("JDBC 存储数据源打开成功，type=[{}], id=[{}], url=[{}]", dialect.getType(), config.getId(),
+					dataSource.getJdbcUrl());
+		}
+		catch (Throwable ex) {
+			if (!dataSource.isClosed()) {
+				dataSource.close();
+			}
+			log.error("JDBC 存储数据源已关闭，错误信息：{}", ex.getMessage(), ex);
+		}
+	}
 
+	@Override
+	public synchronized void close() {
+		this.opened = false;
+		this.jdbcTemplate = null;
+		HikariDataSource dataSource = this.hikariDataSource;
+		this.hikariDataSource = null;
+		if (dataSource != null && !dataSource.isClosed()) {
+			dataSource.close();
+			log.info("JDBC 存储数据源已关闭，type=[{}], id=[{}]", dialect.getType(), config.getId());
+		}
 	}
 
 	@Override
@@ -63,6 +93,11 @@ public class JdbcStorageClient implements StorageClient {
 		for (String sql : dialect.buildCreateTableSql(table)) {
 			executeCreateTableDdl(sql);
 		}
+	}
+
+	private boolean isOpen() {
+		return opened && this.hikariDataSource != null && !this.hikariDataSource.isClosed()
+				&& this.jdbcTemplate != null;
 	}
 
 	@SuppressWarnings("SqlSourceToSinkFlow")

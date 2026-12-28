@@ -39,7 +39,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
@@ -138,7 +137,7 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 	/**
 	 * 初始化标识.
 	 */
-	private final AtomicBoolean initialized;
+	private volatile boolean initialized;
 
 	/**
 	 * Spring 环境变量.
@@ -182,11 +181,10 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 		this.serviceId = getServiceId();
 		this.groupName = nacosConfigManager.getNacosConfigProperties().getGroup();
 		this.namingService = nacosServiceManager.getNamingService();
-		this.initialized = new AtomicBoolean(false);
 	}
 
 	public synchronized void init() throws Exception {
-		if (initialized.get()) {
+		if (this.initialized) {
 			log.warn("NacosSnowflakeGenerator has already been initialized.");
 			return;
 		}
@@ -208,7 +206,7 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 							datacenterId, machineId);
 					// 订阅实例变更事件
 					namingService.subscribe(serviceId, groupName, instanceChangeListener);
-					initialized.set(true);
+					this.initialized = true;
 					log.info("NacosSnowflakeGenerator initialized with datacenterId: {}, machineId: {}", datacenterId,
 							machineId);
 					return;
@@ -221,10 +219,9 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 
 	@Override
 	public synchronized void close() throws NacosException {
-		if (initialized.compareAndSet(true, false)) {
-			namingService.unsubscribe(serviceId, groupName, instanceChangeListener);
-			unregisterMetadata();
-		}
+		this.initialized = false;
+		namingService.unsubscribe(serviceId, groupName, instanceChangeListener);
+		unregisterMetadata();
 	}
 
 	/**
@@ -233,7 +230,7 @@ public final class NacosSnowflakeIdGenerator implements IdGenerator {
 	 */
 	@Override
 	public synchronized long nextId() {
-		if (!initialized.get()) {
+		if (!this.initialized) {
 			throw new IllegalStateException("NacosSnowflakeGenerator not initialized, please call init() first");
 		}
 

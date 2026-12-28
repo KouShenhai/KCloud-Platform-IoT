@@ -1,6 +1,6 @@
 ## Context
 
-`KEdge-Gateway` 是轻量级 Go 边缘服务，使用 CloudWeGo Hertz 暴露 REST API，JWT 负责认证。当前仓库已经存在用户管理模块：
+`KEdge` 是轻量级 Go 边缘服务，使用 CloudWeGo Hertz 暴露 REST API，JWT 负责认证。当前仓库已经存在用户管理模块：
 
 - `internal/model/user.go` 定义用户模型和安全响应模型。
 - `internal/repository/user.go` 使用内存 map + `sync.RWMutex` + YAML 文件持久化，并在启动时初始化默认 admin 用户。

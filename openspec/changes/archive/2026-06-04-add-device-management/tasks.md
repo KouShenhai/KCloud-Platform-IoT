@@ -48,4 +48,4 @@
 
 - [x] 7.1 设备管理端点、权限点与页面入口已在本变更 proposal/spec 中完整记录；IoT 模块无独立 README 需要更新，端点契约沿用既有 `/api/v1/devices*`
 - [x] 7.2 自检前端按钮显隐与后端 `@PreAuthorize` 一致：7 个 `iot:device:*` 权限在 `DevicesController`、`access.ts`、设备页面三处完全对齐，无权限用户既看不到按钮，后端也强校验
-- [x] 7.3 确认 git 改动范围与 proposal 的 Impact 一致（laokou-iot 五层 + ui + doc/db + standalone 迁移 + openspec）；`ui/src/types/`、`KEdge-Gateway` 等为会话开始前的既有未跟踪项，非本次产生，无临时文件残留
+- [x] 7.3 确认 git 改动范围与 proposal 的 Impact 一致（laokou-iot 五层 + ui + doc/db + standalone 迁移 + openspec）；`ui/src/types/`、`KEdge` 等为会话开始前的既有未跟踪项，非本次产生，无临时文件残留

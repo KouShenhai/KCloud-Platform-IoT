@@ -132,11 +132,17 @@ module.exports = {
 					{
 						text: '随笔', link: '/pages/8f1ba8/', items: [
 							{text: '随笔1', link: '/pages/8f1ba8/'},
+							{text: '随笔2', link: '/pages/259677/'},
 						]
 					},
 					{
 						text: '文学', link: '/pages/b862d4/', items: [
 							{text: '诗词摘抄', link: '/pages/b862d4/'},
+						]
+					},
+					{
+						text: '生活', link: '/pages/985a88/', items: [
+							{text: '生活1', link: '/pages/985a88/'},
 						]
 					},
 				]

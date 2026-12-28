@@ -29,7 +29,7 @@
 
 ## Impact
 
-- **后端**：`KEdge-Gateway/internal/` 下新增 `model/user.go`、`repository/user.go`、`api/sys/user.go`；修改 `api/sys/auth.go`、`api/router.go`
+- **后端**：`KEdge/internal/` 下新增 `model/user.go`、`repository/user.go`、`api/sys/user.go`；修改 `api/sys/auth.go`、`api/router.go`
 - **前端**：`edgeGatewayUI/src/` 下新增 `pages/UserManagement/`、`services/user.ts`；修改 `.umirc.ts` 路由配置、`src/app.ts` 初始权限状态
 - **依赖**：后端需新增 `golang.org/x/crypto`（bcrypt）
 - **向后兼容**：登录接口路径不变，仅内部实现变更；需在首次启动时自动初始化默认 admin 用户
