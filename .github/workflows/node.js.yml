@@ -35,12 +35,6 @@ jobs:
           node-version: 24.x
       - name: Install pnpm
         run: npm install -g pnpm
-      - name: Install BigScreen
-        run: pnpm install --dangerously-allow-all-builds
-        working-directory: ./bigScreen
-      - name: Build BigScreen
-        run: pnpm build
-        working-directory: ./bigScreen
       - name: Build the Docker image
         run: |
           # 登录阿里云镜像仓库
