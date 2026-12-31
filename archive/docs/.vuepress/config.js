@@ -86,6 +86,7 @@ module.exports = {
 							{text: 'Ubuntu24.04安装新版本Nginx', link: '/pages/92b8b3/'},
 							{text: 'Ubuntu24.04自动登录一键打开谷歌浏览器', link: '/pages/7fcb56/'},
 							{text: 'PiKVM HTTP API接口指南', link: '/pages/e06af1/'},
+							{text: 'Ubuntu20.04安装PaddleOCR3.8.0【C++】', link: '/pages/552a7b/'},
 						]
 					},
 					{
